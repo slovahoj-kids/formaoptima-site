@@ -352,9 +352,14 @@ class PoseSession {
   // the side whose counting joint moves more is the one the camera sees well (the far side is often hidden)
   movingSide(p, w, t) {
     const h = this.sideHist = this.sideHist || {L:[], R:[]};
-    for (const s of ['L', 'R']) { const m = this.rule.metric(new Frame(p, w, t, s)); if (m != null && !isNaN(m)) { h[s].push(m); if (h[s].length > 90) h[s].shift(); } }
+    for (const s of ['L', 'R']) {
+      const F = new Frame(p, w, t, s);
+      if ((this.rule.need || []).some(n => F.vis(n) < .5)) continue;   // that side is hidden now
+      const m = this.rule.metric(F); if (m != null && !isNaN(m)) { h[s].push(m); if (h[s].length > 90) h[s].shift(); }
+    }
     const rng = a => a.length ? Math.max(...a) - Math.min(...a) : 0, l = rng(h.L), r = rng(h.R);
     if (l < 15 && r < 15) return pickSide(p, this.side);
+    if (!h.L.length || !h.R.length) return h.L.length ? 'L' : 'R';
     if (!this.side) return l >= r ? 'L' : 'R';
     if (this.side === 'L' && r > l + 10) return 'R';
     if (this.side === 'R' && l > r + 10) return 'L';

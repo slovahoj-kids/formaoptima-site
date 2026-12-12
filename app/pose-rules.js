@@ -12,13 +12,16 @@ const {vang, sub, dist} = E;
 const vert = {x:0, y:-1};
 
 const midfootGap = (F, k = 1) => Math.abs(F.pt('wr').x - F.midfoot().x) / (F.seg('kn', 'an') || 1) * k;
+// squat depth: how far the hip joint may stay above the knee joint, in thigh lengths (.3 ≈ thigh 17° above horizontal,
+// which on camera is "just below parallel" at the hip crease; checked on our reference clip)
+const DEPTH_TOL = .3;
 const earSh = F => (F.seg('ear', 'sh') || 0) / F.torso2;
 
 const RULES = {
  /* 1 */ squat:{view:'side', need:['hip', 'kn', 'an'], metric:F => F.A('hip', 'kn', 'an'), lo:110, hi:155, ecc:'down', romJ:['hip', 'kn'],
   track:{lean:F => F.lean(), heel:F => (F.pt('to').y - F.pt('he').y) / (F.seg('he', 'to') || 1)},
   checks:[
-   {id:'depth', r:R => R.lowF.pt('hip').y < R.lowF.pt('kn').y - .04 * R.lowF.seg('hip', 'kn'), j:['hip', 'kn']},
+   {id:'depth', r:R => R.lowF.pt('hip').y < R.lowF.pt('kn').y - DEPTH_TOL * R.lowF.seg('hip', 'kn'), j:['hip', 'kn']},
    {id:'heels', r:R => R.t.heel.max - R.t.heel.s > .22, j:['he', 'an']},
    {id:'hipsFirst', r:R => R.t.lean.p2.max > R.t.lean.pk + 15, j:['hip', 'sh']},
    {id:'kneesIn', r:R => R.lowF.view === 'front' && Math.abs(R.lowF.pt('L.kn').x - R.lowF.pt('R.kn').x) < .8 * Math.abs(R.lowF.pt('L.an').x - R.lowF.pt('R.an').x), j:['L.kn', 'R.kn']},
