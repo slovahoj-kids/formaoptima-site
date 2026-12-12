@@ -74,7 +74,8 @@ const RULES = {
  pullup:{view:'front', need:['sh', 'hip', 'nose'], rel:true, metric:F => F.pt('sh').y / F.torso2, lo:15, hi:45, ecc:'down', romJ:['sh'],
   track:{hx:F => (F.pt('hip').x - F.pt('sh').x) / F.torso2},
   checks:[
-   {id:'chinBar', r:R => R.highF.vis('wr') > .7 && R.highF.pt('wr').y < R.highF.pt('nose').y && R.highF.pt('nose').y > Math.min(R.highF.pt('L.wr').y, R.highF.pt('R.wr').y), j:['nose']},
+   // only when the hands are clearly tracked above the shoulders (hands = bar height)
+   {id:'chinBar', r:R => { const F = R.highF, w = Math.min(F.pt('L.wr').y, F.pt('R.wr').y); return F.vis('wr') > .7 && w < F.pt('sh').y && F.pt('nose').y > w; }, j:['nose']},
    {id:'deadHang', r:R => R.n > 0 && R.lowM > 12, j:['el']},
    {id:'swing', r:R => R.t.hx.max - R.t.hx.min > .4, j:['hip']},
   ]},
