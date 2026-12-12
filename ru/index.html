@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormaOptima — ИИ-тренер для зала и единоборств</title>
+<meta name="description" content="FormaOptima — ИИ-тренер, который следит за техникой через камеру телефона и поправляет в реальном времени. Тренажёрный зал и единоборства. Скоро запуск.">
+<meta property="og:title" content="FormaOptima — ИИ-тренер для зала и единоборств">
+<meta property="og:description" content="Камера телефона видит каждый повтор. Исправление техники в реальном времени для силовых тренировок и единоборств.">
+<meta property="og:url" content="https://formaoptima.com/ru/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FormaOptima">
+<link rel="canonical" href="https://formaoptima.com/ru/">
+<link rel="alternate" hreflang="en" href="https://formaoptima.com/">
+<link rel="alternate" hreflang="de" href="https://formaoptima.com/de/">
+<link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/">
+<link rel="alternate" hreflang="x-default" href="https://formaoptima.com/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0B'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23fff'%3EF%3Ctspan fill='%23E11D2E'%3EO%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--bg:#0A0A0B;--ink:#F4F4F5;--mute:#9A9CA3;--red:#E11D2E;--line:#1E1F23;--fig:#E4E6E9}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  header{position:absolute;top:0;left:0;right:0;z-index:5}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+  .logo{font-weight:900;font-size:22px;letter-spacing:-.02em;text-decoration:none;line-height:1}
+  .logo b{color:var(--red);font-weight:900}
+  .logo small{display:block;font-size:9px;letter-spacing:.42em;color:var(--mute);font-weight:700;margin-top:4px}
+  .pill{font-size:12px;letter-spacing:.14em;text-transform:uppercase;border:1px solid #2A2B30;padding:7px 14px;border-radius:999px;color:var(--mute)}
+  /* hero: black studio, one soft top light, pool of light on the floor */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;
+    background:
+      radial-gradient(60% 45% at 70% 8%,rgba(255,255,255,.10),transparent 70%),
+      radial-gradient(38% 9% at 70% 86%,rgba(255,255,255,.13),transparent 72%),
+      linear-gradient(#0A0A0B,#050506)}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;width:100%;padding-top:96px;padding-bottom:64px}
+  .eyebrow{color:var(--red);font-weight:800;font-size:13px;letter-spacing:.28em;text-transform:uppercase}
+  h1{font-size:clamp(40px,6.2vw,76px);line-height:1.02;letter-spacing:-.035em;font-weight:900;margin:18px 0 22px}
+  h1 em{font-style:normal;color:var(--red)}
+  .lead{color:#C7C8CD;font-size:clamp(17px,1.6vw,20px);max-width:520px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px;align-items:center}
+  .btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:15px 26px;border-radius:12px;letter-spacing:.01em}
+  .btn.ghost{background:transparent;border:1px solid #2E2F35;color:var(--ink)}
+  .soon{color:var(--mute);font-size:14px}
+  .stage{position:relative;height:min(78vh,640px);overflow:hidden}
+  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.18);transform-origin:50% 64%}
+  section{padding:110px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.03em;line-height:1.1;font-weight:900;max-width:720px}
+  .sub{color:var(--mute);margin-top:14px;max-width:620px;font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:54px}
+  .card{background:#101013;border:1px solid var(--line);border-radius:18px;padding:28px}
+  .card .n{color:var(--red);font-weight:900;font-size:14px;letter-spacing:.2em}
+  .card h3{font-size:21px;margin:14px 0 8px;letter-spacing:-.01em}
+  .card p{color:var(--mute);font-size:15.5px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:54px}
+  .mode{border-radius:20px;padding:36px;min-height:260px;position:relative;overflow:hidden;border:1px solid var(--line);
+    background:radial-gradient(80% 70% at 85% 0%,rgba(225,29,46,.18),transparent 60%),#0E0E11}
+  .mode h3{font-size:30px;font-weight:900;letter-spacing:-.02em}
+  .mode ul{list-style:none;margin-top:18px}
+  .mode li{padding:9px 0;border-bottom:1px solid #1A1B1F;color:#C7C8CD}
+  .mode li:last-child{border:0}
+  .mode li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--red);margin-right:12px;vertical-align:middle}
+  .trust{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .stat{font-size:64px;font-weight:900;letter-spacing:-.04em;line-height:1}
+  .stat span{color:var(--red)}
+  .final{text-align:center}
+  .final h2{margin:0 auto}
+  .final .sub{margin:14px auto 0}
+  footer{border-top:1px solid var(--line);padding:34px 0;color:#6B6D74;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  @media (max-width:860px){
+    .hero .wrap{grid-template-columns:1fr;padding-top:110px}
+    .stage{height:420px;order:-1;margin-bottom:-20px}
+    .grid,.split,.trust{grid-template-columns:1fr}
+    section{padding:80px 0}
+  }
+  .hdr-r{display:flex;align-items:center;gap:14px}
+  .langs{display:flex;gap:2px;font-size:12px;font-weight:800;letter-spacing:.08em}
+  .langs a{text-decoration:none;color:var(--mute);padding:6px 7px;border-radius:8px}
+  .langs a:hover{color:var(--ink)}
+  .langs a[aria-current]{color:var(--ink);background:#1A1B1F}
+  @media (max-width:520px){.pill{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/ru/">Forma<b>Optima</b><small>GYM &amp; FIGHT</small></a>
+  <div class="hdr-r"><nav class="langs" aria-label="Language"><a href="/" hreflang="en" lang="en">EN</a><a href="/de/" hreflang="de" lang="de">DE</a><a href="/ru/" hreflang="ru" lang="ru" aria-current="page">RU</a></nav><span class="pill">Запуск в 2027</span></div>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow">ИИ-тренер · Зал и бой</div>
+    <h1>Камера видит каждый повтор. <em>Тренер его исправляет.</em></h1>
+    <p class="lead">FormaOptima следит за вашей техникой через камеру телефона и поправляет в реальном времени, голосом прямо в наушник. Силовые тренировки и единоборства от тренера с 40-летним стажем.</p>
+    <div class="cta">
+      <a class="btn" href="#how">Как это работает</a>
+      <span class="soon">Веб-приложение · без установки · запуск по всему миру в 2027</span>
+    </div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <!-- FormaOptima avatar: one full turn, looped -->
+    <video src="https://videogen.vidiq.com/1078ffdc-9e1c-4409-9dc1-65a8391cc90e/6a70f417-5453-4f53-b747-ef387ac6c25b_106c5e77-61f1-409b-be32-fbdc90d50a71_efee196e-fbbc-4394-90b5-7b9c7b6dda50.mp4" poster="/img/avatar-front.webp" autoplay loop muted playsinline></video>
+  </div>
+</div></div>
+
+<section id="how"><div class="wrap">
+  <div class="eyebrow">Как это работает</div>
+  <h2>Поставьте телефон. Тренируйтесь. Получайте поправки прямо в движении.</h2>
+  <p class="sub">Датчики не нужны. Только ваша камера и тренер, который не отводит взгляд. Есть часы или кольцо? Подключите их для пульса и сна.</p>
+  <div class="grid">
+    <div class="card"><div class="n">01</div><h3>Смотрите показ</h3><p>Реалистичная 3D-модель показывает движение и подсвечивает рабочие мышцы в точке пиковой нагрузки.</p></div>
+    <div class="card"><div class="n">02</div><h3>Тренируйтесь перед камерой</h3><p>Трекинг позы следит за суставами в каждом повторе. Короткие голосовые подсказки в наушнике, как только техника поплыла.</p></div>
+    <div class="card"><div class="n">03</div><h3>Разбор подхода</h3><p>После каждого подхода: что получилось, что исправить и как изменить вес в следующий раз.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Два направления</div>
+  <h2>Один тренер для зала и ринга.</h2>
+  <div class="split">
+    <div class="mode"><h3>Зал</h3><ul>
+      <li>Присед, становая, жим лёжа, жим стоя, тяги, подтягивания</li>
+      <li>В первую очередь свободные веса и свой вес</li>
+      <li>Глубина, путь грифа, угол спины, темп</li>
+      <li>Сфотографируйте тренажёр и получите замену свободным весом</li>
+    </ul></div>
+    <div class="mode"><h3>Бой</h3><ul>
+      <li>Стойка, защита и возврат рук после каждого удара</li>
+      <li>Связки по команде, раунд за раундом</li>
+      <li>Для старта: 28 дней боя с тенью</li>
+      <li>Живые занятия с дипломированным тренером (VIP)</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section><div class="wrap trust">
+  <div>
+    <div class="stat">40<span>+</span></div>
+    <p class="sub">лет тренерской практики за каждой подсказкой. Создано дипломированным тренером по силовым видам и единоборствам из Словакии.</p>
+  </div>
+  <div>
+    <h2 style="font-size:28px">Советам можно доверять.</h2>
+    <p class="sub">Рекомендации основаны на актуальных позициях и руководствах признанных организаций спортивной науки и проверены тренером. Безопасность прежде всего: при боли в суставе остановка в одно касание.</p>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <div class="eyebrow">Скоро</div>
+  <h2 style="margin-top:14px">Тренируйтесь с идеальной техникой.</h2>
+  <p class="sub">FormaOptima запускается по всему миру в 2027 году на английском, немецком и русском.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 FormaOptima</span>
+  <span>formaoptima.com</span>
+</div></footer>
+</body>
+</html>
