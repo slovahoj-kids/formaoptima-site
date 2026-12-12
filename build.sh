@@ -10,3 +10,4 @@ for f in * .nojekyll; do
     *) cp -R "$f" _site/ ;;
   esac
 done
+echo "Built _site: $(find _site -type f | wc -l) files"
