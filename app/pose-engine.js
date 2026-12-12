@@ -35,8 +35,10 @@ class Frame {
     this.torso2 = dist(flat(sh), flat(hp)) || 1;
     this.sw2 = dist(flat(p[11]), flat(p[12]));
     this.sw3 = w ? (dist(w[11], w[12]) || .35) : .35;
-    const r = this.sw2 / this.torso2;
-    this.view = r > .45 ? 'front' : r < .3 ? 'side' : 'oblique';
+    // camera angle from the 3D shoulder line: 0° = facing the camera, 90° = side on
+    if (w) { const d = sub(w[12], w[11]); this.yaw = Math.abs(Math.atan2(Math.abs(d.z), Math.abs(d.x)) * DEG); }
+    else { const r = this.sw2 / this.torso2; this.yaw = r > .6 ? 10 : r < .3 ? 80 : 45; }
+    this.view = this.yaw < 30 ? 'front' : this.yaw > 60 ? 'side' : 'oblique';
   }
   i(name, s) { if (typeof name === 'number') return name; if (name === 'nose') return NOSE; const [sd, n] = name.includes('.') ? name.split('.') : [s || this.side, name]; return SIDE[sd][n]; }
   pt(name, s) { return flat(this.p[this.i(name, s)]); }
@@ -340,10 +342,23 @@ class PoseSession {
     const [p0, w] = this.sm.push(lm, wl);
     const p = p0.map(q => ({x:q.x * W, y:q.y * H, z:q.z, visibility:q.visibility}));
     if (this.rule.armAuto) this.side = this.workingArm(p, w);
-    else this.side = this.rule.side || pickSide(p, this.side);
+    else if (this.rule.side) this.side = this.rule.side;
+    else if (this.rule.metric) this.side = this.movingSide(p, w, t);
+    else this.side = pickSide(p, this.side);
     const F = new Frame(p, w, t, this.side);
     this.F = F;
     return this.coach.push(F);
+  }
+  // the side whose counting joint moves more is the one the camera sees well (the far side is often hidden)
+  movingSide(p, w, t) {
+    const h = this.sideHist = this.sideHist || {L:[], R:[]};
+    for (const s of ['L', 'R']) { const m = this.rule.metric(new Frame(p, w, t, s)); if (m != null && !isNaN(m)) { h[s].push(m); if (h[s].length > 90) h[s].shift(); } }
+    const rng = a => a.length ? Math.max(...a) - Math.min(...a) : 0, l = rng(h.L), r = rng(h.R);
+    if (l < 15 && r < 15) return pickSide(p, this.side);
+    if (!this.side) return l >= r ? 'L' : 'R';
+    if (this.side === 'L' && r > l + 10) return 'R';
+    if (this.side === 'R' && l > r + 10) return 'L';
+    return this.side;
   }
   // one-arm exercises: the working arm is the one whose elbow moves more
   workingArm(p, w) {
