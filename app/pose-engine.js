@@ -65,6 +65,13 @@ class Frame {
   }
   // signed lean: + shoulders ahead of hips (in facing direction), - leaning back
   slean(s) { const v = sub(this.pt('sh', s), this.pt('hip', s)); return Math.atan2(v.x * this.face, -v.y) * DEG; }
+  // trunk lean: exact 2D from the side, 3D estimate from other angles
+  leanX(s) { return this.view === 'side' ? this.lean(s) : this.lean3(); }
+  // how far point a is below point b (negative = above), in lengths of a-b; 2D from the side, 3D otherwise
+  dy(a, b, s) {
+    if (this.view === 'side' || !this.w) return (this.pt(a, s).y - this.pt(b, s).y) / (this.seg(a, b, s) || 1);
+    const A = this.wp(a, s), B = this.wp(b, s); return (A.y - B.y) / (dist(A, B) || 1);
+  }
   seg(a, b, s) { return dist(this.pt(a, s), this.pt(b, s)); }
   // position of point x along the shoulder->hip axis: 0 at shoulder, 1 at hip
   along(name, s) { const a = this.pt('sh', s), b = this.pt('hip', s), v = sub(b, a), q = sub(this.pt(name, s), a); return dot(q, v) / (dot(v, v) || 1); }
@@ -117,8 +124,10 @@ class RepCoach {
     const need = R.need || [];
     if (need.some(n => F.vis(n) < .5)) { out.push({type:'hidden'}); return out; }
     if (R.view && R.view !== F.view && !(R.view === 'side' && F.view === 'oblique') && !(R.view === 'front' && F.view === 'oblique')) out.push({type:'view', want:R.view});
-    const m = R.metric(F);
+    let m = R.metric(F);
     if (m == null || isNaN(m)) return out;
+    // relative metric (pull-ups): distance travelled up from the lowest position seen, in % of trunk length
+    if (R.rel) { this.base = Math.max(this.base ?? m, m); m = (this.base - m) * 100; }
     const st = m >= R.hi ? 'hi' : m <= R.lo ? 'lo' : 'mid';
     if (!this.home) { if (st !== 'mid') this.home = R.home || st; return out; }
     const far = this.home === 'hi' ? 'lo' : 'hi';

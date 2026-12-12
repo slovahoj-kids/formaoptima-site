@@ -19,9 +19,9 @@ const earSh = F => (F.seg('ear', 'sh') || 0) / F.torso2;
 
 const RULES = {
  /* 1 */ squat:{view:'side', need:['hip', 'kn', 'an'], metric:F => F.A('hip', 'kn', 'an'), lo:110, hi:155, ecc:'down', romJ:['hip', 'kn'],
-  track:{lean:F => F.lean(), heel:F => (F.pt('to').y - F.pt('he').y) / (F.seg('he', 'to') || 1)},
+  track:{lean:F => F.leanX(), heel:F => (F.pt('to').y - F.pt('he').y) / (F.seg('he', 'to') || 1)},
   checks:[
-   {id:'depth', r:R => R.lowF.pt('hip').y < R.lowF.pt('kn').y - DEPTH_TOL * R.lowF.seg('hip', 'kn'), j:['hip', 'kn']},
+   {id:'depth', r:R => R.lowF.dy('hip', 'kn') < -DEPTH_TOL, j:['hip', 'kn']},
    {id:'heels', r:R => R.t.heel.max - R.t.heel.s > .22, j:['he', 'an']},
    {id:'hipsFirst', r:R => R.t.lean.p2.max > R.t.lean.pk + 15, j:['hip', 'sh']},
    {id:'kneesIn', r:R => R.lowF.view === 'front' && Math.abs(R.lowF.pt('L.kn').x - R.lowF.pt('R.kn').x) < .8 * Math.abs(R.lowF.pt('L.an').x - R.lowF.pt('R.an').x), j:['L.kn', 'R.kn']},
@@ -42,7 +42,7 @@ const RULES = {
    {id:'dbAway', f:F => F.A('sh', 'hip', 'kn') < 150 && midfootGap(F) > .45, n:6, j:['wr']},
   ]},
  /* 4 */ lunge:{view:'side', need:['hip', 'kn', 'an'], metric:F => Math.min(F.A('hip', 'kn', 'an', 'L'), F.A('hip', 'kn', 'an', 'R')), lo:115, hi:155, ecc:'down', romJ:['L.kn', 'R.kn'],
-  track:{lean:F => F.lean(), back:F => Math.max(F.A('hip', 'kn', 'an', 'L'), F.A('hip', 'kn', 'an', 'R'))},
+  track:{lean:F => F.leanX(), back:F => Math.max(F.A('hip', 'kn', 'an', 'L'), F.A('hip', 'kn', 'an', 'R'))},
   checks:[
    {id:'lungeDepth', r:R => R.lowM > 105, j:['L.kn', 'R.kn']},
    {id:'backKnee', r:R => R.t.back.pk > 125, j:['L.kn', 'R.kn']},
@@ -51,7 +51,7 @@ const RULES = {
  /* 5 */ bench:{view:'side', need:['sh', 'el', 'wr', 'hip'], metric:F => F.A('sh', 'el', 'wr'), lo:100, hi:145, ecc:'down', romJ:['el'],
   track:{hipY:F => F.pt('hip').y / F.torso2},
   checks:[
-   {id:'forearm', r:R => vang(sub(R.lowF.pt('wr'), R.lowF.pt('el')), vert) > 25, j:['el', 'wr']},
+   {id:'forearm', r:R => vang(sub(R.lowF.pt('wr'), R.lowF.pt('el')), vert) > 35, j:['el', 'wr']},
    {id:'barHigh', r:R => R.lowF.along('wr') < 0, j:['wr', 'sh']},
    {id:'barLow', r:R => R.lowF.along('wr') > .65, j:['wr', 'hip']},
    {id:'hipsUp', r:R => R.t.hipY.min < R.t.hipY.s - .08, j:['hip']},
@@ -65,27 +65,29 @@ const RULES = {
  /* 7 */ dips:{view:'side', need:['sh', 'el', 'wr'], metric:F => F.A('sh', 'el', 'wr'), lo:105, hi:150, ecc:'down', romJ:['el'],
   track:{es:earSh},
   checks:[
-   {id:'tooDeep', r:R => R.lowF.pt('sh').y > R.lowF.pt('el').y + .15 * R.lowF.seg('sh', 'el'), j:['sh', 'el']},
-   {id:'shallow', r:R => R.lowF.pt('sh').y < R.lowF.pt('el').y - .35 * R.lowF.seg('sh', 'el'), j:['sh', 'el']},
+   {id:'tooDeep', r:R => R.lowF.dy('sh', 'el') > .15, j:['sh', 'el']},
+   {id:'shallow', r:R => R.lowF.dy('sh', 'el') < -.35, j:['sh', 'el']},
    {id:'shrug', r:R => R.t.es.pk < .65 * R.t.es.s, j:['sh', 'ear']},
   ]},
- /* 8 */ pullup:{view:'front', need:['sh', 'el', 'wr', 'nose'], metric:F => F.A('sh', 'el', 'wr'), lo:85, hi:145, ecc:'up', romJ:['el'],
-  track:{hx:F => (F.pt('hip').x - F.pt('wr').x) / F.torso2},
+ /* 8 */ // pull-ups: arms above the head are tracked poorly, so reps are counted by how high the shoulders rise
+ //   (in % of trunk length from the lowest hang), not by the elbow angle
+ pullup:{view:'front', need:['sh', 'hip', 'nose'], rel:true, metric:F => F.pt('sh').y / F.torso2, lo:15, hi:45, ecc:'down', romJ:['sh'],
+  track:{hx:F => (F.pt('hip').x - F.pt('sh').x) / F.torso2},
   checks:[
-   {id:'chinBar', r:R => R.lowF.pt('nose').y > Math.min(R.lowF.pt('L.wr').y, R.lowF.pt('R.wr').y), j:['nose']},
-   {id:'deadHang', r:R => R.n > 0 && R.highM < 155, j:['el']},
+   {id:'chinBar', r:R => R.highF.vis('wr') > .7 && R.highF.pt('wr').y < R.highF.pt('nose').y && R.highF.pt('nose').y > Math.min(R.highF.pt('L.wr').y, R.highF.pt('R.wr').y), j:['nose']},
+   {id:'deadHang', r:R => R.n > 0 && R.lowM > 12, j:['el']},
    {id:'swing', r:R => R.t.hx.max - R.t.hx.min > .4, j:['hip']},
   ]},
  /* 9 */ row:{view:'side', need:['sh', 'el', 'wr', 'hip'], metric:F => F.A('sh', 'el', 'wr'), lo:100, hi:150, ecc:'up', romJ:['el'],
-  track:{lean:F => F.lean(), at:F => F.along('wr')},
+  track:{lean:F => F.leanX(), at:F => F.along('wr')},
   checks:[
-   {id:'rowUpright', r:R => R.t.lean.pk < 40, j:['sh', 'hip']},
-   {id:'rowLow', r:R => R.t.lean.pk > 82, j:['sh', 'hip']},
+   {id:'rowUpright', r:R => R.t.lean.s < 40, j:['sh', 'hip']},
+   {id:'rowLow', r:R => R.t.lean.s > 82, j:['sh', 'hip']},
    {id:'torsoMove', r:R => R.t.lean.max - R.t.lean.min > 12, j:['sh', 'hip']},
    {id:'pullBelly', r:R => R.t.at.pk < .45, j:['wr', 'el']},
   ]},
  /* 10 */ row1:{view:'side', armAuto:true, need:['sh', 'el', 'wr', 'hip'], metric:F => F.A('sh', 'el', 'wr'), lo:100, hi:150, ecc:'up', romJ:['el'],
-  track:{lean:F => F.lean(), at:F => F.along('wr'), tw:F => F.w ? (F.w[11].y - F.w[12].y) / F.sw3 : 0},
+  track:{lean:F => F.leanX(), at:F => F.along('wr'), tw:F => F.w ? (F.w[11].y - F.w[12].y) / F.sw3 : 0},
   checks:[
    {id:'torsoFlat', r:R => R.t.lean.pk < 60, j:['sh', 'hip']},
    {id:'twist', r:R => R.t.tw.max - R.t.tw.min > .35, j:['L.sh', 'R.sh']},
@@ -106,7 +108,7 @@ const RULES = {
    {id:'swing', r:R => R.t.lean.max - R.t.lean.min > 10, j:['L.hip', 'R.hip']},
   ]},
  /* 13 */ curl:{view:'side', need:['sh', 'el', 'wr', 'hip'], metric:F => F.A('sh', 'el', 'wr'), lo:75, hi:140, ecc:'up', romJ:['el'],
-  track:{lean:F => F.lean(), drift:F => vang(sub(F.pt('el'), F.pt('sh')), sub(F.pt('hip'), F.pt('sh')))},
+  track:{lean:F => F.leanX(), drift:F => vang(sub(F.pt('el'), F.pt('sh')), sub(F.pt('hip'), F.pt('sh')))},
   checks:[
    {id:'elbowsPinned', r:R => R.t.drift.max > 30, j:['el', 'sh']},
    {id:'swing', r:R => R.t.lean.max - R.t.lean.min > 10, j:['sh', 'hip']},
