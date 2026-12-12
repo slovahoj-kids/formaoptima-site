@@ -196,7 +196,7 @@ const BOX = {
   back:.3,         // fist is back within this distance of its guard spot: returned
   speed:1.1,       // m/s wrist speed that starts a punch
   straightExt:.84, // arm extension (shoulder-wrist / arm length) for a straight punch
-  minFrames:3,     // a punch lasts at least this many frames
+  minFrames:2,     // a punch lasts at least this many frames
   extGain:.15,     // or starts when the arm straightens by this much from its guard shape
   returnMax:.7,    // seconds from peak back to guard
   elbowFlare:.5,   // elbow out to the side, shoulder widths, during a straight punch
@@ -337,7 +337,9 @@ class BoxCoach {
   // in time only the bigger one counts
   addCand(c) {
     const out = [];
-    if (this.pend && c.t0 < this.pend.tEnd + .15) { if (c.score > this.pend.score) this.pend = c; }
+    const P = this.pend;
+    // overlapping, and one much smaller than the other: the small one was the guard hand moving
+    if (P && c.t0 < P.tEnd + .1 && Math.min(c.score, P.score) < .6 * Math.max(c.score, P.score)) { if (c.score > P.score) this.pend = c; }
     else { if (this.pend) out.push(...this.emit(this.pend)); this.pend = c; }
     return out;
   }
