@@ -4,6 +4,8 @@
 Ключ ИИ хранится только здесь, в секрете Cloudflare: на сайте его нет, и украсть его со страницы нельзя.
 
 - Бесплатный тариф Cloudflare Workers: 100 000 запросов в день.
+- Код без зависимостей (обычный fetch к Claude API), `dist/worker.js` — одна строка ~8 КБ для вставки в редактор Cloudflare.
+- Развёрнут 12.12.2026: https://formaoptima-coach.6481112.workers.dev (аккаунт Cloudflare Игоря).
 - Модель по умолчанию: Claude Haiku 5.5, около $0,001 за ответ (1000 ответов ≈ $1).
   Смена модели без правки кода: переменная `MODEL` (например `claude-opus-5-5`, около $0,02–0,04 за ответ).
 - Бот собирает план только из упражнений, которые приложение передаёт из `app/data.js`.
@@ -31,7 +33,6 @@
 ## Для разработчика
 
 ```
-npm install
 npm test          # воркер против поддельного API Claude
 npm run build     # dist/worker.js — один файл для вставки в панель Cloudflare
 npx wrangler deploy && npx wrangler secret put ANTHROPIC_API_KEY   # вариант через CLI

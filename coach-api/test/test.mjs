@@ -1,7 +1,7 @@
 // Runs the Worker against a fake Claude API: node test/test.mjs
 import http from 'node:http';
 import assert from 'node:assert/strict';
-import worker, {validate, cleanResult} from '../src/index.js';
+const {default: worker, validate, cleanResult} = await import(process.env.DIST ? "../dist/worker.js" : "../src/index.js");
 
 let last;
 const srv = http.createServer((req, res) => {
@@ -23,7 +23,7 @@ assert.equal(r.headers.get('access-control-allow-origin'), 'https://formaoptima.
 const j = await r.json();
 assert.deepEqual(j.plan.items.map(x => x.id), ['warmup:0', 'gym:0'], 'unknown ids dropped');
 assert.deepEqual(j.goals, ['strength']);
-assert.ok((last.headers["x-api-key"] || last.headers.authorization || "").includes("test"), "key sent");
+assert.equal(last.headers["x-api-key"], "test"); assert.equal(last.headers["anthropic-version"], "2026-10-21");
 assert.equal(last.body.model, 'claude-haiku-5-5');
 assert.equal(last.body.output_config.format.type, 'json_schema');
 assert.match(last.body.system[2].text, /German/);

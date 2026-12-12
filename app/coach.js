@@ -5,7 +5,7 @@
 'use strict';
 // Worker address, set after deploy, e.g. 'https://formaoptima-coach.<name>.workers.dev'.
 // For a test before that: localStorage['fo-coach-api'] = '<address>' in the browser console.
-const COACH_API = localStorage.getItem('fo-coach-api') || '';
+const COACH_API = localStorage.getItem('fo-coach-api') || 'https://formaoptima-coach.6481112.workers.dev';
 
 const COACH = {busy:false, listening:false};
 
