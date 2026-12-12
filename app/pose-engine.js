@@ -261,13 +261,14 @@ class BoxCoach {
         const o = s === 'L' ? 'R' : 'L';
         if (st[o].d > this.guardThr(o) + .1) A.otherOut++;
         const back = (disp < c.back && a.ext - (this.restExt[s] ?? 0) < c.extGain * .5) || a.d <= this.guardThr(s) - .1;
-        if (back || F.t - A.t0 > 1.6) { out.push(...this.finish(A, back ? F.t : null)); this.act[s] = null; this.lastPunchT = F.t; }
+        if (back || F.t - A.t0 > 1.6) { const cand = this.finish(A, back ? F.t : null); if (cand) out.push(...this.addCand(cand)); this.act[s] = null; this.lastPunchT = F.t; }
       }
     }
+    out.push(...this.flushCand(F.t));
     // stance checks when no punch is in the air
     if (!this.act.L && !this.act.R && F.t - this.lastPunchT > .45) out.push(...this.stance(F, st));
     // close a combination
-    if (this.group.length && !this.act.L && !this.act.R && F.t - this.lastPunchT > this.cfg.comboGap) out.push(...this.closeGroup());
+    if (this.group.length && !this.pend && !this.act.L && !this.act.R && F.t - this.lastPunchT > this.cfg.comboGap) out.push(...this.closeGroup());
     return out;
   }
   stance(F, st) {
@@ -300,7 +301,7 @@ class BoxCoach {
     // the most the hips and shoulders turned during the punch, compared with the start
     const turnSh = Math.max(...A.frames.map(f => dyaw(f.shYaw, S.shYaw))), turnHip = Math.max(...A.frames.map(f => dyaw(f.hipYaw, S.hipYaw)));
     const up = (a0.wr.y - a.wr.y) / sw;
-    if (A.frames.length < c.minFrames) return [];   // a twitch of the tracker, not a punch
+    if (A.frames.length < c.minFrames) return null;   // a twitch of the tracker, not a punch
     // which punch: in a drill we know what is asked (the n-th punch of the combination), so the camera only
     // has to confirm the hand. Telling a hook from a straight from one camera is unreliable (beta), so the
     // guess from the arm shape is used only in free shadow boxing.
@@ -308,7 +309,7 @@ class BoxCoach {
     let type = guessType(a, up, c), kind;
     if (wantK && ((wantK % 2 === 1) === lead)) { kind = wantK; type = ['straight', 'hook', 'upper'][(wantK - 1) >> 1]; }
     else {
-      if (type === '?') { if (!wantK) return []; type = 'straight'; }   // unclear shape: not counted in free boxing
+      if (type === '?') { if (!wantK) return null; type = 'straight'; }   // unclear shape: not counted in free boxing
       kind = {straight:1, hook:3, upper:5}[type] + (lead ? 0 : 1);
       if (wantK) errs.push({id:'hand', j:[s + '.wr', s + '.el']});      // the other hand punched
     }
@@ -329,6 +330,30 @@ class BoxCoach {
       if (ys.length > 3 && Math.max(...ys) - Math.min(...ys) < .035) errs.push({id:'legs', j:['L.kn', 'R.kn']});
     }
     const p = {type:'punch', kind, s, errs:errs.map(e => e.id), j:errs.flatMap(e => e.j), t:P.F.t};
+    const score = maxD + 2 * Math.max(0, a.ext - (this.restExt[s] ?? a.ext));
+    return {p, errs, score, t0:A.t0, tEnd:tBack ?? P.F.t};
+  }
+  // both fists often move at once (the guard hand shifts while the other punches): of punches that overlap
+  // in time only the bigger one counts
+  addCand(c) {
+    const out = [];
+    if (this.pend && c.t0 < this.pend.tEnd + .15) { if (c.score > this.pend.score) this.pend = c; }
+    else { if (this.pend) out.push(...this.emit(this.pend)); this.pend = c; }
+    return out;
+  }
+  flushCand(t) {
+    if (!this.pend || this.act.L || this.act.R || t - this.pend.tEnd < .2) return [];
+    const c = this.pend; this.pend = null; return this.emit(c);
+  }
+  emit({p, errs}) {
+    const want = this.rule.combo;
+    // the n-th punch of a combination: re-check the hand now that the group position is final
+    if (want && want.length > 1) {
+      const wk = want[Math.min(this.group.length, want.length - 1)], lead = p.s === this.lead;
+      if ((wk % 2 === 1) === lead) { p.kind = wk; errs = errs.filter(e => e.id !== 'hand'); }
+      else if (!errs.some(e => e.id === 'hand')) errs.push({id:'hand', j:[p.s + '.wr', p.s + '.el']});
+      p.errs = errs.map(e => e.id); p.j = errs.flatMap(e => e.j);
+    }
     errs.forEach(e => this.errs[e.id] = (this.errs[e.id] || 0) + 1);
     this.punches.push(p); this.group.push(p);
     const out = [p];
