@@ -90,7 +90,12 @@ h3{font-size:16px}
 .cam .hud{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;padding:16px;gap:10px}
 .cam .reps{font-size:64px;font-weight:900;line-height:1;text-shadow:0 2px 12px #000}
 .cam .msg{position:relative;z-index:2;margin:auto 16px 10px;background:rgba(0,0,0,.65);border-radius:14px;padding:12px 14px;font-weight:700;text-align:center}
-.cam .msg.red{background:var(--red)}
+.cam .msg.red{background:var(--red)}.cam .msg.ok{background:rgba(22,163,74,.85)}.cam .msg.warn{background:rgba(245,158,11,.9);color:#111}
+.cam.file video,.cam.file canvas{transform:none;object-fit:contain}
+.cam .cl{font-weight:700;color:#4ade80;text-shadow:0 1px 6px #000}
+.cam .seq{position:relative;z-index:2;display:flex;gap:6px;padding:0 16px;flex-wrap:wrap}
+.cam .seq b{min-width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:18px;background:rgba(22,163,74,.85)}
+.cam .seq b.bad{background:var(--red)}
 .cam .bottom{position:relative;z-index:2;display:flex;gap:10px;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
 .cam .bottom .btn{margin:0}
 .pain{background:#fff!important;color:var(--red)!important}
