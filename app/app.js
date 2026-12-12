@@ -13,6 +13,7 @@ const S = Object.assign({
   onboarded:false, goals:['strength'], inv:'gym', today:null, level:'base',
   sex:'', age:'', height:'', weight:'', injuries:'', emergency:'', units:'kg', theme:'black', lefty:false,
   parq:[], consent:{health:false,risk:false,data:false,date:null}, log:[], reps:0, cleanReps:0, legalOk:false,
+  chat:[], botPlan:null, coachVoice:false,
 }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 S.lang = I18N.lang; // read by the camera module (pose.js)
@@ -53,6 +54,8 @@ window.phHtml = phHtml;
 const INV = {gym:tr('Зал'), home:tr('Дом, свой вес'), band:tr('Дом со жгутом'), out:tr('Улица')};
 function todayInv() { return S.today && S.today.date === new Date().toDateString() ? S.today.inv : S.inv; }
 function buildPlan() {
+  const bp = botPlanParts(); // plan the coach bot made (coach.js)
+  if (bp) return bp;
   const inv = todayInv() === 'out' ? 'home' : todayInv();
   const g = S.goals[0];
   const doy = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
@@ -73,6 +76,7 @@ function buildPlan() {
 
 /* ---------- views ---------- */
 const V = {};
+V.coach = coachView; // coach bot chat (coach.js)
 
 V.today = () => {
   if (!S.onboarded) return V.welcome();
@@ -88,6 +92,7 @@ V.today = () => {
     <div class="sub">${tr('Цель:')} ${esc(g.n)}${S.goals.length > 1 ? ' + ' + S.goals.slice(1).map(x => GOALS.find(y => y.id === x).n).join(', ') : ''}</div>
     <h2 style="margin:4px 0 2px">${tr('Тренировка дня · ~{0} мин', mins)}</h2>
     <div class="sub">${esc(g.p)}</div>
+    ${p.bot ? `<div class="note" style="margin-top:6px">${tr('План собрал тренер-бот')}${p.title ? ': ' + esc(p.title) : ''} · <button style="text-decoration:underline" onclick="coachDropPlan()">${tr('вернуть обычный план')}</button></div>` : ''}
     <div class="list" style="margin-top:8px">
       <div class="note" style="margin:6px 0 0">${tr('Разминка · 6–8 мин')}</div>
       ${p.warm.map(x => itemRow(x.sid, x.i, x.it)).join('')}
@@ -97,6 +102,7 @@ V.today = () => {
     </div>
     <a class="btn" href="#/start">${tr('Начать тренировку')}</a>
   </div>
+  <a class="card row" href="#/coach"><div class="grow"><b>${tr('Спросить тренера')}</b><div class="sub">${tr('Текстом или голосом: план, техника, боль, питание')}</div></div><span class="btn small">💬</span></a>
   <div class="tipc"><div class="h">${tr('Совет дня')}</div><div style="margin-top:4px">${tipOfDay()}</div></div>
   <div class="card"><div class="row"><div class="grow"><b>${tr('28 дней: бой с тенью')}</b><div class="sub">${tr('Бесплатный челлендж, старт в понедельник')}</div></div><a class="btn small" href="#/challenge">${tr('Открыть')}</a></div></div>
   <div class="card"><b>${tr('Восстановление мышц')}</b><div class="sub">${tr('Следующая тренировка собирается на свежие мышцы')}</div>${bodyMap()}</div>
@@ -188,7 +194,7 @@ V.train = () => {
   <div class="row" style="margin-top:14px;gap:10px"><a class="btn ghost" style="margin:0" href="#/programs">${tr('Готовые программы')}</a><button class="btn ghost" style="margin:0" onclick="machinePhoto()">📷 ${tr('Фото тренажёра')}</button></div>
   <div class="secs">${list.map(s => { const r = s.items.filter(it => clipUrl(it.clip)).length; return `<a class="sec" href="#/sec/${s.id}"><div class="t">${s.t}</div><div class="g">${s.tag}</div><div class="c">${tr('{0} из {1} готово', r, s.items.length)}<div class="bar"><i style="width:${Math.round(r / s.items.length * 100)}%"></i></div></div></a>`; }).join('')}</div>`}`;
 };
-window.machinePhoto = () => modal(`<h2 style="margin-top:0">${tr('Фото тренажёра')}</h2><p class="sub">${tr('Сфотографируйте тренажёр. ИИ определит, какие мышцы он нагружает, и предложит замену свободным весом. Не то? Выберите вручную.')}</p><div class="warn" style="border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)">${SOON}</div><button class="btn ghost" onclick="closeModal()">${tr('Понятно')}</button>`);
+// window.machinePhoto lives in extras.js
 
 V.sec = id => {
   const s = sec(id); if (!s) return V.train();
@@ -262,7 +268,7 @@ V.start = () => {
     <div class="sub">${tr(x.warm ? 'Разминка {0} из {1}' : 'Упражнение {0} из {1}', W.k + 1, W.steps.length)}</div><h1>${esc(x.it.n)}</h1>
     ${playerHtml(x.it)}
     <div class="timer" id="tm">${x.warm ? '0:30' : '—'}</div>
-    <div class="sub" style="text-align:center">${x.warm ? (x.it.dose || tr('30 секунд')) : (x.it.lvl ? x.it.lvl[['easy', 'base', 'hard'].indexOf(S.level)] + ' · ' : '') + GOALS.find(g => g.id === S.goals[0]).p.split('·')[0]}</div>
+    <div class="sub" style="text-align:center">${x.dose ? esc(x.dose) : x.warm ? (x.it.dose || tr('30 секунд')) : (x.it.lvl ? x.it.lvl[['easy', 'base', 'hard'].indexOf(S.level)] + ' · ' : '') + GOALS.find(g => g.id === S.goals[0]).p.split('·')[0]}</div>
     <div class="row" style="gap:10px"><button class="btn ghost" onclick="camStart('${x.sid}',${x.i},true)">📷 ${tr('Камера')}</button><button class="btn pain" onclick="pain()">${tr('Больно')}</button></div>
     <button class="btn" onclick="wNext(true)">${x.warm ? tr('Дальше') : tr('Подход сделан')}</button>`;
 };
@@ -337,7 +343,7 @@ V.profile = sub => {
     ${li('#/sos', tr('SOS и экстренный контакт'), S.emergency ? tr('указан') : tr('не указан'))}
     ${li('#/science', tr('Научная база'), '')}
     ${li('#/faq', tr('Частые вопросы'), '')}
-    ${li(`soon('${trq('Спросить помощника')}')`, tr('Спросить помощника (голосом)'), tr('скоро'))}
+    ${li('#/coach', tr('Спросить помощника (голосом)'), '')}
     ${li(`soon('${trq('Блог врачей')}')`, tr('Блог врачей и специалистов'), tr('скоро'))}
     ${li('#/legal', tr('Самооборона: правовой блок'), '')}
    </div>

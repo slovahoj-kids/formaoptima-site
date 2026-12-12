@@ -1,0 +1,18 @@
+{
+  "name": "formaoptima-coach-api",
+  "version": "1.0.0",
+  "description": "FormaOptima coach bot API (Cloudflare Worker)",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node test/test.mjs",
+    "build": "esbuild src/index.js --bundle --format=esm --platform=browser --conditions=worker,browser --target=es2022 --minify --supported:template-literal=false --charset=ascii --outfile=dist/worker.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "type": "module",
+  "private": true
+}
