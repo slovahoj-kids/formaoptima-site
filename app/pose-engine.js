@@ -204,7 +204,7 @@ const BOX = {
   feetMin:.8, feetMax:2.2, // ankle distance, shoulder widths
   comboGap:1.1,    // seconds without punches that close a combination
   hipTurn:12, shTurn:20, // cross: the hips (or shoulders) must turn at least this many degrees
-  hookTurn:18,     // hook: shoulders turn at least this many degrees
+  hookTurn:12,     // hook: shoulders turn at least this many degrees
 };
 const lerp3 = (a, b, t) => ({x:a.x + (b.x - a.x) * t, y:a.y + (b.y - a.y) * t, z:(a.z || 0) + ((b.z || 0) - (a.z || 0)) * t});
 function guessType(a, up, c) {
@@ -252,7 +252,7 @@ class BoxCoach {
       if (!A) {
         // a punch: the fist leaves its guard spot fast, and not mostly downward (that is a dropped hand)
         const gain = a.ext - (this.restExt[s] ?? a.ext);
-        if (this.rest[s] && (disp > c.start || gain > c.extGain) && v > c.speed * .8 && mv.y < .6 * len(mv) && F.t - this.lastPunchT > .12) {
+        if (this.rest[s] && F.t > (this.quietUntil || 0) && (disp > c.start || gain > c.extGain) && v > c.speed * .8 && mv.y < .6 * len(mv) && F.t - this.lastPunchT > .12) {
           const back = this.buf.slice(-10).reverse().find(b => (b.st[s].disp ?? 0) < .15) || this.buf[Math.max(0, this.buf.length - 10)];
           this.act[s] = {s, start:back, frames:[fr], t0:F.t, otherOut:0, maxElOut:a.elOut, rest:rp};
         }
@@ -311,7 +311,12 @@ class BoxCoach {
     else {
       if (type === '?') { if (!wantK) return null; type = 'straight'; }   // unclear shape: not counted in free boxing
       kind = {straight:1, hook:3, upper:5}[type] + (lead ? 0 : 1);
-      if (wantK) errs.push({id:'hand', j:[s + '.wr', s + '.el']});      // the other hand punched
+      if (wantK) {
+        // the other hand moved: in a one-punch drill that is usually the guard hand adjusting; only a clear
+        // straight punch with the wrong hand is reported (and not counted)
+        if (want.length === 1 && a.ext < c.straightExt + .04) return null;
+        errs.push({id:'hand', j:[s + '.wr', s + '.el']});
+      }
     }
     const J = n => [s + '.' + n];
     if (A.otherOut > Math.max(2, A.frames.length * .25)) { const o = s === 'L' ? 'R' : 'L'; errs.push({id:'guardOther', j:[o + '.wr', o + '.el']}); }
@@ -369,14 +374,17 @@ class BoxCoach {
     this.punches.push(p); this.group.push(p);
     const out = [p];
     if (errs.length) out.push({type:'err', id:errs[0].id, j:errs[0].j});
+    if (want && want.length > 1 && this.group.length === want.length) { out.push(...this.closeGroup()); this.quietUntil = p.t + .5; }
     if (want && want.length === 1) {   // single punch drill: every punch is a rep
       this.group = [];
+      if (p.errs.includes('hand')) return out;
       this.reps++; const ok = !errs.length; if (ok) this.clean++; out.push({type:'rep', ok, errs:p.errs, n:this.reps});
     }
     return out;
   }
   closeGroup() {
     const g = this.group; this.group = []; const want = this.rule.combo;
+    if (want && want.length > 1 && g.length === 1) return [];   // one stray movement, not an attempt at the combination
     if (!want || want.length === 1) {
       if (!want) { this.reps += g.length; const okN = g.filter(p => !p.errs.length).length; this.clean += okN; return [{type:'rep', ok:okN === g.length, errs:[...new Set(g.flatMap(p => p.errs))], n:this.reps}]; }
       return [];
