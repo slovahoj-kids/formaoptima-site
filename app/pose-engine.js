@@ -195,7 +195,9 @@ const BOX = {
   start:.45,       // fist leaves its guard spot by this many shoulder widths: a punch starts
   back:.3,         // fist is back within this distance of its guard spot: returned
   speed:1.1,       // m/s wrist speed that starts a punch
-  straightExt:.82, // arm extension (shoulder-wrist / arm length) for a straight punch
+  straightExt:.84, // arm extension (shoulder-wrist / arm length) for a straight punch
+  minFrames:3,     // a punch lasts at least this many frames
+  extGain:.15,     // or starts when the arm straightens by this much from its guard shape
   returnMax:.7,    // seconds from peak back to guard
   elbowFlare:.5,   // elbow out to the side, shoulder widths, during a straight punch
   chinUp:.12,      // nose above the ear line, shoulder widths
@@ -205,6 +207,13 @@ const BOX = {
   hookTurn:18,     // hook: shoulders turn at least this many degrees
 };
 const lerp3 = (a, b, t) => ({x:a.x + (b.x - a.x) * t, y:a.y + (b.y - a.y) * t, z:(a.z || 0) + ((b.z || 0) - (a.z || 0)) * t});
+function guessType(a, up, c) {
+  if (up > .6 && a.ext < .93) return 'upper';
+  if (a.ext >= c.straightExt && a.ea >= 115) return 'straight';
+  if (up > .35 && a.elH > .1) return 'upper';
+  if (Math.abs(a.elH) < .35 && a.ea > 55 && a.ea < 125) return 'hook';
+  return a.ext >= c.straightExt - .04 ? 'straight' : '?';
+}
 const yaw = (a, b) => Math.atan2(b.z - a.z, b.x - a.x) * DEG;
 const dyaw = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 
@@ -212,7 +221,7 @@ class BoxCoach {
   constructor(rule, opts = {}) {
     this.rule = rule; this.lead = opts.lefty ? 'R' : 'L'; this.rear = this.lead === 'L' ? 'R' : 'L';
     this.buf = []; this.act = {L:null, R:null}; this.prevW = null; this.punches = []; this.group = [];
-    this.reps = 0; this.clean = 0; this.errs = {}; this.run = {}; this.lastPunchT = -9; this.rest = {L:null, R:null};
+    this.reps = 0; this.clean = 0; this.errs = {}; this.run = {}; this.lastPunchT = -9; this.rest = {L:null, R:null}; this.restExt = {L:null, R:null};
     this.cfg = Object.assign({}, BOX, rule.cfg || {});
   }
   guardThr(s) { return s === this.lead ? this.cfg.leadGuard : this.cfg.rearGuard; }
@@ -237,12 +246,13 @@ class BoxCoach {
       const a = st[s], A = this.act[s];
       const v = prev ? dist(a.wr, prev.st[s].wr) / Math.max(.008, F.t - prev.F.t) : 0;
       // rest position of each fist: where it sits in guard while still
-      if (!A && v < .5 && a.ext < .8) this.rest[s] = this.rest[s] ? lerp3(this.rest[s], a.wr, .2) : {...a.wr};
+      if (!A && v < .5 && a.ext < .8) { this.rest[s] = this.rest[s] ? lerp3(this.rest[s], a.wr, .2) : {...a.wr}; this.restExt[s] = this.restExt[s] == null ? a.ext : this.restExt[s] + .2 * (a.ext - this.restExt[s]); }
       const rp = this.rest[s] || a.wr, mv = sub(a.wr, rp), disp = len(mv) / F.sw3;
       a.disp = disp;
       if (!A) {
         // a punch: the fist leaves its guard spot fast, and not mostly downward (that is a dropped hand)
-        if (this.rest[s] && disp > c.start && v > c.speed && mv.y < .6 * len(mv) && F.t - this.lastPunchT > .12) {
+        const gain = a.ext - (this.restExt[s] ?? a.ext);
+        if (this.rest[s] && (disp > c.start || gain > c.extGain) && v > c.speed * .8 && mv.y < .6 * len(mv) && F.t - this.lastPunchT > .12) {
           const back = this.buf.slice(-10).reverse().find(b => (b.st[s].disp ?? 0) < .15) || this.buf[Math.max(0, this.buf.length - 10)];
           this.act[s] = {s, start:back, frames:[fr], t0:F.t, otherOut:0, maxElOut:a.elOut, rest:rp};
         }
@@ -250,7 +260,7 @@ class BoxCoach {
         A.frames.push(fr);
         const o = s === 'L' ? 'R' : 'L';
         if (st[o].d > this.guardThr(o) + .1) A.otherOut++;
-        const back = disp < c.back || a.d <= this.guardThr(s) - .1;
+        const back = (disp < c.back && a.ext - (this.restExt[s] ?? 0) < c.extGain * .5) || a.d <= this.guardThr(s) - .1;
         if (back || F.t - A.t0 > 1.6) { out.push(...this.finish(A, back ? F.t : null)); this.act[s] = null; this.lastPunchT = F.t; }
       }
     }
@@ -290,14 +300,18 @@ class BoxCoach {
     // the most the hips and shoulders turned during the punch, compared with the start
     const turnSh = Math.max(...A.frames.map(f => dyaw(f.shYaw, S.shYaw))), turnHip = Math.max(...A.frames.map(f => dyaw(f.hipYaw, S.hipYaw)));
     const up = (a0.wr.y - a.wr.y) / sw;
-    let type;
-    if (a.ext >= c.straightExt + .05) type = 'straight';
-    else if (up > .35 && a.elH > .1) type = 'upper';
-    else if (Math.abs(a.elH) < .35 && a.ea > 50 && a.ea < 140) type = 'hook';
-    else if (a.ext >= c.straightExt - .04) type = 'straight';
-    else type = up > .25 ? 'upper' : '?';
-    if (type === '?') return [];   // not a recognisable punch (feint, scratching the nose, adjusting gloves)
-    const kind = {straight:1, hook:3, upper:5}[type] + (lead ? 0 : 1);
+    if (A.frames.length < c.minFrames) return [];   // a twitch of the tracker, not a punch
+    // which punch: in a drill we know what is asked (the n-th punch of the combination), so the camera only
+    // has to confirm the hand. Telling a hook from a straight from one camera is unreliable (beta), so the
+    // guess from the arm shape is used only in free shadow boxing.
+    const want = this.rule.combo, wantK = want ? want[Math.min(this.group.length, want.length - 1)] : 0;
+    let type = guessType(a, up, c), kind;
+    if (wantK && ((wantK % 2 === 1) === lead)) { kind = wantK; type = ['straight', 'hook', 'upper'][(wantK - 1) >> 1]; }
+    else {
+      if (type === '?') { if (!wantK) return []; type = 'straight'; }   // unclear shape: not counted in free boxing
+      kind = {straight:1, hook:3, upper:5}[type] + (lead ? 0 : 1);
+      if (wantK) errs.push({id:'hand', j:[s + '.wr', s + '.el']});      // the other hand punched
+    }
     const J = n => [s + '.' + n];
     if (A.otherOut > Math.max(2, A.frames.length * .25)) { const o = s === 'L' ? 'R' : 'L'; errs.push({id:'guardOther', j:[o + '.wr', o + '.el']}); }
     if (!tBack || tBack - P.F.t > c.returnMax) errs.push({id:'return', j:J('wr')});
@@ -319,11 +333,9 @@ class BoxCoach {
     this.punches.push(p); this.group.push(p);
     const out = [p];
     if (errs.length) out.push({type:'err', id:errs[0].id, j:errs[0].j});
-    const want = this.rule.combo;
     if (want && want.length === 1) {   // single punch drill: every punch is a rep
       this.group = [];
-      if (kind && kind !== want[0]) { this.errs.kind = (this.errs.kind || 0) + 1; out.push({type:'err', id:'kind', got:kind, want:want[0]}); }
-      else { this.reps++; const ok = !errs.length; if (ok) this.clean++; out.push({type:'rep', ok, errs:p.errs, n:this.reps}); }
+      this.reps++; const ok = !errs.length; if (ok) this.clean++; out.push({type:'rep', ok, errs:p.errs, n:this.reps});
     }
     return out;
   }
@@ -334,7 +346,9 @@ class BoxCoach {
       return [];
     }
     const got = g.map(p => p.kind);
-    if (got.join('-') !== want.join('-')) { this.errs.combo = (this.errs.combo || 0) + 1; return [{type:'err', id:'combo', got, want}]; }
+    // the combination must have the same number of punches with the right hands in the right order
+    const sideOk = got.length === want.length && got.every((k, i) => (k % 2) === (want[i] % 2));
+    if (!sideOk) { this.errs.combo = (this.errs.combo || 0) + 1; return [{type:'err', id:'combo', got, want}]; }
     this.reps++; const errs = [...new Set(g.flatMap(p => p.errs))]; const ok = !errs.length; if (ok) this.clean++;
     return [{type:'rep', ok, errs, n:this.reps, seq:got}];
   }
