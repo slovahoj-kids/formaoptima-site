@@ -8,6 +8,16 @@
 <meta property="og:title" content="FormaOptima — AI coach for gym & fight">
 <meta property="og:description" content="Your phone camera sees every rep. Real-time form correction for strength training and combat sports.">
 <meta property="og:url" content="https://formaoptima.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FormaOptima">
+<link rel="canonical" href="https://formaoptima.com/">
+<link rel="alternate" hreflang="en" href="https://formaoptima.com/">
+<link rel="alternate" hreflang="de" href="https://formaoptima.com/de/">
+<link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/">
+<link rel="alternate" hreflang="x-default" href="https://formaoptima.com/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="ru_RU">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0B'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23fff'%3EF%3Ctspan fill='%23E11D2E'%3EO%3C/tspan%3E%3C/text%3E%3C/svg%3E">
 <style>
@@ -70,12 +80,18 @@
     .grid,.split,.trust{grid-template-columns:1fr}
     section{padding:80px 0}
   }
+  .hdr-r{display:flex;align-items:center;gap:14px}
+  .langs{display:flex;gap:2px;font-size:12px;font-weight:800;letter-spacing:.08em}
+  .langs a{text-decoration:none;color:var(--mute);padding:6px 7px;border-radius:8px}
+  .langs a:hover{color:var(--ink)}
+  .langs a[aria-current]{color:var(--ink);background:#1A1B1F}
+  @media (max-width:520px){.pill{display:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="logo" href="/">Forma<b>Optima</b><small>GYM &amp; FIGHT</small></a>
-  <span class="pill">Launching 2027</span>
+  <div class="hdr-r"><nav class="langs" aria-label="Language"><a href="/" hreflang="en" lang="en" aria-current="page">EN</a><a href="/de/" hreflang="de" lang="de">DE</a><a href="/ru/" hreflang="ru" lang="ru">RU</a></nav><span class="pill">Launching 2027</span></div>
 </div></header>
 
 <main>
@@ -91,7 +107,7 @@
   </div>
   <div class="stage" aria-hidden="true">
     <!-- FormaOptima avatar: one full turn, looped -->
-    <video src="https://videogen.vidiq.com/1078ffdc-9e1c-4409-9dc1-65a8391cc90e/6a70f417-5453-4f53-b747-ef387ac6c25b_106c5e77-61f1-409b-be32-fbdc90d50a71_efee196e-fbbc-4394-90b5-7b9c7b6dda50.mp4" poster="img/avatar-front.webp" autoplay loop muted playsinline></video>
+    <video src="https://videogen.vidiq.com/1078ffdc-9e1c-4409-9dc1-65a8391cc90e/6a70f417-5453-4f53-b747-ef387ac6c25b_106c5e77-61f1-409b-be32-fbdc90d50a71_efee196e-fbbc-4394-90b5-7b9c7b6dda50.mp4" poster="/img/avatar-front.webp" autoplay loop muted playsinline></video>
   </div>
 </div></div>
 
@@ -139,7 +155,7 @@
 <section class="final"><div class="wrap">
   <div class="eyebrow">Coming soon</div>
   <h2 style="margin-top:14px">Train with perfect form.</h2>
-  <p class="sub">FormaOptima is launching worldwide in 2027 in English, German and more.</p>
+  <p class="sub">FormaOptima is launching worldwide in 2027 in English, German and Russian.</p>
 </div></section>
 </main>
 
