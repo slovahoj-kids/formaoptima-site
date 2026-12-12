@@ -111,3 +111,19 @@ h3{font-size:16px}
 .search{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;margin-top:12px}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;margin-bottom:4px}
 .heroimg{display:block;width:min(100%,calc(60vh * 9 / 16));aspect-ratio:9/16;border-radius:14px;margin:0 auto;overflow:hidden;background:#000}.heroimg video{width:100%;height:100%;object-fit:cover;transform:scale(1.18);transform-origin:50% 64%}
+/* coach bot chat */
+.ava.chatb{margin-left:auto}.ava.chatb+.ava{margin-left:0}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.msg{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.45;white-space:normal;word-wrap:break-word}
+.msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}
+.msg.me{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.msg.typing{display:flex;gap:5px}.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:blink 1s infinite}
+.msg.typing i:nth-child(2){animation-delay:.2s}.msg.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.card.plan{margin-top:0;align-self:stretch}.card.plan .btn{margin-top:10px}
+.composer{position:sticky;bottom:96px;display:flex;gap:8px;margin-top:14px;background:var(--bg);padding:6px 0}
+.composer input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:12px 15px;font:inherit}
+.composer .mic,.composer .send{width:46px;height:46px;flex:none;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px}
+.composer .send{background:var(--red);border-color:var(--red);color:#fff}
+.composer .mic.on{background:var(--red);border-color:var(--red);animation:blink 1s infinite}
+.composer button:disabled{opacity:.5}
