@@ -6,7 +6,7 @@ rm -rf _site
 mkdir _site
 for f in * .nojekyll; do
   case "$f" in
-    _site|coach-api|build.sh|README.md) ;;
+    _site|coach-api|functions|build.sh|README.md) ;;
     *) cp -R "$f" _site/ ;;
   esac
 done
