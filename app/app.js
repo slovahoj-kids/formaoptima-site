@@ -3,6 +3,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOON = 'Скоро будет готово · пока в разработке';
+const TURN = 'https://videogen.vidiq.com/1078ffdc-9e1c-4409-9dc1-65a8391cc90e/6a70f417-5453-4f53-b747-ef387ac6c25b_106c5e77-61f1-409b-be32-fbdc90d50a71_efee196e-fbbc-4394-90b5-7b9c7b6dda50.mp4';
+const turnHtml = cls => `<video class="${cls}" src="${TURN}" poster="img/front.webp" autoplay loop muted playsinline></video>`;
 
 /* ---------- state ---------- */
 const KEY = 'fo-proto-v1';
@@ -103,17 +105,34 @@ function tipOfDay() {
   const tips = ['Почувствовали боль в суставе или связке — сразу прекратите подход и нажмите «Больно».', 'Наденьте хотя бы один наушник: поправки приходят голосом во время подхода.', 'Поставьте телефон на 2–3 метра, чтобы в кадре был весь рост.', 'Техника важнее веса: первые 2–4 недели бот даёт лёгкую адаптацию.', 'В боксе подбородок никогда не открыт: плечо с одной стороны, кулак с другой.', 'Колени идут по направлению носков во всех приседаниях и выпадах.'];
   return tips[new Date().getDate() % tips.length];
 }
+const MUSCLES = {
+  chest:{n:'Грудь', k:/груд/, f:[[44,31,5,3.2],[56,31,5,3.2]]},
+  shoulders:{n:'Плечи', k:/дельт|плеч/, f:[[33.5,28,3.2,3],[66.5,28,3.2,3]], b:[[35,25,5,4],[65,25,5,4]]},
+  arms:{n:'Руки', k:/бицепс|трицепс|предплеч|рук|кист|пальц|хват|кулак/, f:[[31.5,36,2.6,5],[68.5,36,2.6,5]], b:[[30,34,3.5,6.5],[70,34,3.5,6.5]]},
+  core:{n:'Кор и пресс', k:/кор|пресс|косые|устойчив/, f:[[50,40,6,7]]},
+  back:{n:'Спина', k:/спин|широч|лопат|разгибат|осанк/, b:[[50,28,13,9]]},
+  glutes:{n:'Ягодицы', k:/ягод/, b:[[50,46,11,6]]},
+  quads:{n:'Передняя поверхность бедра', k:/квадр|ноги|бёдр|бедр/, f:[[43,63,5,10],[57,63,5,10]]},
+  hams:{n:'Задняя поверхность бедра', k:/задняя поверхность|бицепс бедра/, b:[[42,64,6,9],[58,64,6,9]]},
+  calves:{n:'Икры', k:/икр|голен/, b:[[40,77,5,6],[60,77,5,6]]},
+};
+function muscleState() {
+  const now = Date.now(), st = {};
+  S.log.forEach(l => (l.mus || []).forEach(m => { const h = (now - new Date(l.date)) / 36e5; const v = h < 24 ? 2 : h < 72 ? 1 : 0; st[m] = Math.max(st[m] || 0, v); }));
+  return st;
+}
+function musclesOf(items) { const s = new Set(); items.forEach(x => { const txt = (x.it.m || '') + ' ' + x.it.n; Object.entries(MUSCLES).forEach(([k, v]) => { if (v.k.test(txt)) s.add(k); }); }); return [...s]; }
 function bodyMap() {
-  const st = ['#0E7490', '#22D3EE', '#3a3b42']; // tired, recovering, fresh
-  const m = S.log.length ? [0, 1, 2, 1, 2, 0] : [2, 2, 2, 2, 2, 2];
-  const f = (c, d) => `<path d="${d}" fill="${st[c]}" stroke="#0A0A0B" stroke-width="1.5"/>`;
-  const body = (a, b, c) => `<svg viewBox="0 0 100 210"><circle cx="50" cy="16" r="12" fill="#2a2b31"/>${f(m[a], 'M30 34h40l6 40-10 30H34L24 74z')}${f(m[b], 'M24 38l-10 50 8 2 12-44zM76 38l10 50-8 2-12-44z')}${f(m[c], 'M34 106h32l-2 50-4 48h-8l-2-48-2 48h-8l-4-48z')}</svg>`;
-  return `<div class="body-map">${body(0, 1, 2)}${body(3, 4, 5)}</div><div class="legend"><span><i style="background:${st[0]}"></i>устали</span><span><i style="background:${st[1]}"></i>восстанавливаются</span><span><i style="background:${st[2]}"></i>свежие</span></div>`;
+  let st = muscleState(), demo = false;
+  if (!S.log.length) { st = {chest:2, arms:2, shoulders:1, back:1}; demo = true; }
+  const col = ['transparent', 'rgba(34,211,238,.32)', 'rgba(34,211,238,.72)'];
+  const fig = (img, side) => `<div class="bm"><img src="img/${img}.webp" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="sf${side}"><feGaussianBlur stdDeviation="1"/></filter></defs><g filter="url(#sf${side})">${Object.entries(MUSCLES).flatMap(([k, m]) => (m[side] || []).map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${col[st[k] || 0]}"/>`)).join('')}</g></svg></div>`;
+  return `<div class="body-map">${fig('front', 'f')}${fig('back', 'b')}</div><div class="legend"><span><i style="background:${col[2]}"></i>устали</span><span><i style="background:${col[1]}"></i>восстанавливаются</span><span><i style="background:#2a2b31"></i>свежие</span></div>${demo ? '<p class="note" style="text-align:center">Пример. После первой тренировки карта покажет ваши мышцы.</p>' : ''}`;
 }
 
 V.welcome = () => `
   <div class="card hero" style="margin-top:6px">
-    <img class="heroimg" src="img/hero.webp" alt="">
+    ${turnHtml('heroimg')}
     <h1 style="margin-top:14px">ИИ-тренер для зала и единоборств</h1>
     <p class="sub">Камера телефона видит каждый повтор, тренер поправляет голосом в наушник. Видео не покидает телефон.</p>
     <a class="btn" href="#/onboard">Начать: 2 минуты на анкету</a>
@@ -240,7 +259,7 @@ V.start = () => {
     <div class="row" style="gap:10px"><button class="btn ghost" onclick="camStart('${x.sid}',${x.i},true)">📷 Камера</button><button class="btn pain" onclick="pain()">Больно</button></div>
     <button class="btn" onclick="wNext(true)">${x.warm ? 'Дальше' : 'Подход сделан'}</button>`;
 };
-window.wNext = set => { if (set) W.sets++; W.k++; if (W.k >= W.steps.length) { S.log.push({date:new Date().toISOString(), n:W.steps.length, sets:W.sets}); save(); } render(); scrollTo(0, 0); wTimer(); };
+window.wNext = set => { if (set) W.sets++; W.k++; if (W.k >= W.steps.length) { S.log.push({date:new Date().toISOString(), n:W.steps.length, sets:W.sets, mus:musclesOf(W.steps.filter(x => !x.warm))}); save(); } render(); scrollTo(0, 0); wTimer(); };
 window.wSkipWarm = () => { W.steps = W.steps.filter((x, k) => !x.warm || k === 0); toast('Без полной разминки выше риск травмы'); wNext(); };
 function wTimer() {
   clearInterval(wTimer.i); const st = Date.now();
