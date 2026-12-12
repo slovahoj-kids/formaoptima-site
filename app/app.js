@@ -205,10 +205,11 @@ V.ex = (sid, i) => {
   ${tips.length ? `<div class="tipc" onclick="this.querySelector('.more').hidden=!this.querySelector('.more').hidden"><div class="h">Совет · нажмите</div><div style="margin-top:4px">${esc(tips[0])}</div><div class="more" hidden>${tips.slice(1).map(t => `<div style="margin-top:4px">${esc(t)}</div>`).join('')}</div></div>` : ''}
   ${it.lvl ? `<h2>Ступени сложности</h2><div class="lvls">${['Легче', 'Базовый', 'Сложнее'].map((l, k) => `<div class="${k === ['easy', 'base', 'hard'].indexOf(S.level) ? 'on' : ''}"><b>${l}</b>${esc(it.lvl[k])}</div>`).join('')}</div>` : ''}
   <div class="card"><b>Нагрузка по амплитуде</b><div class="sub">Где пик напряжения мышц: подсветка бирюзой появится поверх ролика</div><div class="prog" style="background:linear-gradient(90deg,#1b2a2e,#22D3EE 55%,#1b2a2e)"><i style="width:0"></i></div><p class="note">Профиль нагрузки утверждает тренер · подсветка в разработке</p></div>
-  <div class="kv card"><span>Мышцы</span><span>${esc(it.m || '—')}</span>${it.dose ? `<span>Дозировка</span><span>${esc(it.dose)}</span>` : ''}<span>Проверка камерой</span><span>${it.cam ? 'скелет + подсчёт повторов' : 'скелет; подсчёт повторов — скоро'}</span></div>
+  <div class="kv card"><span>Мышцы</span><span>${esc(it.m || '—')}</span>${it.dose ? `<span>Дозировка</span><span>${esc(it.dose)}</span>` : ''}<span>Проверка камерой</span><span>${camLabel(it)}</span></div>
   <button class="btn" onclick="camStart('${sid}',${i})">📷 Начать с камерой</button>
   <div class="row" style="gap:10px"><button class="btn ghost" onclick="soon('Замена упражнения')">Тренажёр занят — заменить</button><button class="btn ghost" onclick="addToPlan('${sid}',${i})">В мою тренировку</button></div>`;
 };
+function camLabel(it) { const r = window.PoseRules && PoseRules.ruleFor(it); if (!r) return 'скелет; проверка — скоро'; if (r.generic) return 'скелет + подсчёт повторов и темп'; if (r.kind === 'box') return r.stanceOnly ? 'скелет + стойка и защита' : 'скелет + удары, защита, возврат рук'; return 'скелет + повторы + ' + r.checks.length + ' правил техники'; }
 window.spd = (r, b) => { const v = $('#pl video'); if (v) v.playbackRate = r; b.parentNode.querySelectorAll('button').forEach(x => x.textContent.includes('×') && x.classList.remove('on')); b.classList.add('on'); };
 window.mir = b => { S.lefty = !S.lefty; save(); $('#pl') && $('#pl').classList.toggle('mirror', S.lefty); b.classList.toggle('on', S.lefty); };
 window.fs = () => { const v = $('#pl video'); if (v && v.requestFullscreen) v.requestFullscreen(); else if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen(); };
@@ -269,72 +270,7 @@ window.pain = () => modal(`<h2 style="margin-top:0;color:#f87171">Подход �
 function say(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ru-RU'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast(t); } }
 window.say = say;
 
-/* ---------- camera + pose tracking (MediaPipe, on-device) ---------- */
-let CAM = null;
-window.camStart = async (sid, i, inWorkout) => {
-  const it = sec(sid).items[+i];
-  const el = document.createElement('div'); el.className = 'cam';
-  el.innerHTML = `<video playsinline muted autoplay></video><canvas></canvas>
-   <div class="hud"><div><div class="reps" id="cr">0</div><div style="font-weight:700;text-shadow:0 1px 6px #000">${esc(it.n)}</div></div><button class="btn small ghost" style="background:rgba(0,0,0,.5)" onclick="camStop()">Закрыть</button></div>
-   <div class="msg" id="cm">Включаем камеру… Видео не покидает телефон.</div>
-   <div class="bottom"><button class="btn pain" onclick="camStop();pain()">Больно</button><button class="btn" onclick="camStop(true)">Подход сделан</button></div>`;
-  document.body.appendChild(el);
-  CAM = {el, it, reps:0, phase:'up', inWorkout, stream:null, run:true};
-  const msg = (t, red) => { const m = $('#cm'); if (m) { m.textContent = t; m.classList.toggle('red', !!red); } };
-  try {
-    CAM.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:720}, height:{ideal:1280}}, audio:false});
-  } catch (e) { msg('Нет доступа к камере. Разрешите камеру в настройках браузера.', true); return; }
-  const v = $('video', el); v.srcObject = CAM.stream; await v.play().catch(() => {});
-  msg('Загружаем трекинг позы…');
-  try {
-    const mp = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs');
-    const fs = await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm');
-    CAM.pl = await mp.PoseLandmarker.createFromOptions(fs, {baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate:'GPU'}, runningMode:'VIDEO', numPoses:1});
-  } catch (e) { console.error(e); msg('Не удалось загрузить трекинг. Проверьте интернет.', true); return; }
-  msg(it.cam ? 'Встаньте так, чтобы весь рост был в кадре' : 'Скелет включён. Подсчёт повторов для этого упражнения — скоро');
-  const cv = $('canvas', el), cx = cv.getContext('2d');
-  let last = -1, seen = 0;
-  const loop = () => {
-    if (!CAM || !CAM.run) return;
-    if (v.readyState >= 2 && v.currentTime !== last) {
-      last = v.currentTime;
-      cv.width = v.videoWidth; cv.height = v.videoHeight;
-      CAM.pl.detectForVideo(v, performance.now(), r => {
-        cx.clearRect(0, 0, cv.width, cv.height);
-        const lm = r.landmarks && r.landmarks[0];
-        if (!lm) { if (++seen > 30) msg('Не вижу вас. Отойдите дальше от телефона', true); return; }
-        seen = 0;
-        drawSkeleton(cx, lm, cv.width, cv.height);
-        if (it.cam) countRep(lm, msg);
-      });
-    }
-    CAM.raf = requestAnimationFrame(loop);
-  };
-  loop();
-};
-const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
-function drawSkeleton(cx, lm, w, h) {
-  const vis = p => (p.visibility ?? 1) > .5;
-  cx.lineWidth = Math.max(3, w / 160); cx.lineCap = 'round';
-  BONES.forEach(([a, b]) => { if (!vis(lm[a]) || !vis(lm[b])) return; cx.strokeStyle = CAM.bad && CAM.bad.includes(a) ? '#E11D2E' : '#22C55E'; cx.beginPath(); cx.moveTo(lm[a].x * w, lm[a].y * h); cx.lineTo(lm[b].x * w, lm[b].y * h); cx.stroke(); });
-  cx.fillStyle = '#fff'; [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(k => { if (!vis(lm[k])) return; cx.beginPath(); cx.arc(lm[k].x * w, lm[k].y * h, w / 110, 0, 7); cx.fill(); });
-}
-function ang(a, b, c) { const r = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x); let d = Math.abs(r * 180 / Math.PI); return d > 180 ? 360 - d : d; }
-function countRep(lm, msg) {
-  const J = {knee:[[23, 25, 27], [24, 26, 28]], elbow:[[11, 13, 15], [12, 14, 16]], hip:[[11, 23, 25], [12, 24, 26]]}[CAM.it.cam];
-  const side = J.map(t => t.reduce((s, k) => s + (lm[k].visibility ?? 1), 0)); const t = J[side[0] >= side[1] ? 0 : 1];
-  if (t.some(k => (lm[k].visibility ?? 1) < .5)) return msg('Повернитесь боком или отойдите, чтобы суставы были видны');
-  const a = ang(lm[t[0]], lm[t[1]], lm[t[2]]);
-  const lo = CAM.it.cam === 'elbow' ? 95 : CAM.it.cam === 'knee' ? 100 : 110, hi = 155;
-  if (CAM.phase === 'up' && a < lo) { CAM.phase = 'down'; msg('Хорошо, теперь вверх'); }
-  else if (CAM.phase === 'down' && a > hi) { CAM.phase = 'up'; CAM.reps++; S.reps++; S.cleanReps++; save(); $('#cr').textContent = CAM.reps; msg('Повтор засчитан'); if (CAM.reps % 5 === 0) say(CAM.reps + ''); }
-}
-window.camStop = done => {
-  if (!CAM) return; CAM.run = false; cancelAnimationFrame(CAM.raf);
-  CAM.stream && CAM.stream.getTracks().forEach(t => t.stop()); try { CAM.pl && CAM.pl.close(); } catch (e) {}
-  CAM.el.remove(); const r = CAM.reps, w = CAM.inWorkout; CAM = null;
-  if (done && w) wNext(true); else if (done) toast(r ? `Подход: ${r} повторов` : 'Подход записан');
-};
+/* ---------- camera + pose tracking: see pose.js, pose-engine.js, pose-rules.js ---------- */
 
 /* ---------- nutrition ---------- */
 V.food = () => {
