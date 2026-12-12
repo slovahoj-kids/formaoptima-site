@@ -28,7 +28,7 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; }
 window.soon = soon; window.closeModal = closeModal;
 
 function badge(it) {
-  let b = clipUrl(it.clip) ? `<span class="badge b-ok">${tr('ролик')}</span>` : `<span class="badge b-soon">${tr('скоро')}</span>`;
+  let b = clipUrl(it.clip) ? `<span class="badge b-ok">${tr('ролик')}</span>` : it.steps ? `<span class="badge b-ok">${tr('урок по шагам')}</span>` : `<span class="badge b-soon">${tr('скоро')}</span>`;
   if (it.cam) b += ` <span class="badge b-cam">${tr('камера')}</span>`;
   if (it.adv) b += ` <span class="badge b-adv">${tr('продвинутый')}</span>`;
   return b;
@@ -43,9 +43,10 @@ function itemRow(sid, i, it) {
 function playerHtml(it, opts = {}) {
   const u = clipUrl(it.clip);
   if (u) return `<div class="player ${S.lefty && opts.mirror !== false ? 'mirror' : ''}" id="pl"><video src="${u}" autoplay loop muted playsinline preload="auto" ${it.th ? `poster="img/${it.th}.webp"` : ''} onerror="this.parentNode.innerHTML=phHtml(null,'${trq('Ролик временно недоступен')}','${trq('Попробуйте позже')}')"></video></div>`;
+  if (it.steps) return `<div class="player">${phHtml(it.th, tr('Урок по шагам'), tr('Техника расписана ниже, видео добавим позже.'), '📖')}</div>`;
   return `<div class="player">${phHtml(it.th, tr('Скоро будет готово'), tr('Ролик в разработке. Техника уже описана, видео добавим после проверки тренером.'))}</div>`;
 }
-function phHtml(th, b, s) { return `<div class="ph ${th ? 'img' : ''}" ${th ? `style="background-image:url(img/${th}.webp)"` : ''}><div class="ring">⏳</div><b>${b}</b><span>${s}</span></div>`; }
+function phHtml(th, b, s, ic = '⏳') { return `<div class="ph ${th ? 'img' : ''}" ${th ? `style="background-image:url(img/${th}.webp)"` : ''}><div class="ring">${ic}</div><b>${b}</b><span>${s}</span></div>`; }
 window.phHtml = phHtml;
 
 /* ---------- plan builder ---------- */
@@ -151,7 +152,7 @@ V.onboard = () => {
   const nav = (ok = true) => `<div class="row" style="gap:10px">${ob ? `<button class="btn ghost" onclick="obGo(-1)">${tr('Назад')}</button>` : ''}<button class="btn" ${ok ? '' : 'disabled'} onclick="obGo(1)">${ob === n - 1 ? tr('Готово') : tr('Дальше')}</button></div>`;
   if (ob === 0) return `${dots}<h1>${tr('Ваши цели')}</h1><p class="sub">${tr('Одна главная и до двух дополнительных. Можно сменить в любой момент, прогресс сохранится.')}</p>
     <div class="chips">${GOALS.map(g => { const i = S.goals.indexOf(g.id); return `<button class="chip ${i === 0 ? 'on' : i > 0 ? 'second' : ''}" onclick="toggleGoal('${g.id}')">${i === 0 ? '★ ' : i > 0 ? '+ ' : ''}${g.n}</button>`; }).join('')}</div>
-    <button class="btn ghost" onclick="soon('${trq('Рассказать голосом')}')">🎙 ${tr('Рассказать голосом')}</button>
+    <button class="btn ghost" onclick="voiceGoals()">🎙 ${tr('Рассказать голосом')}</button>
     <p class="note">${tr('Первая нажатая цель — главная (★), следующие — дополнительные (+).')}</p>${nav(S.goals.length > 0)}`;
   if (ob === 1) return `${dots}<h1>${tr('Где тренируетесь?')}</h1><p class="sub">${tr('Перед каждой тренировкой можно сказать «сегодня другой инвентарь».')}</p>
     <div class="chips">${['gym', 'home', 'band'].map(k => `<button class="chip ${S.inv === k ? 'on' : ''}" onclick="S.inv='${k}';save();render()">${INV[k]}</button>`).join('')}</div>
@@ -203,14 +204,16 @@ V.ex = (sid, i) => {
   const tips = it.tips || [];
   return `<a class="back" href="#/sec/${sid}">‹ ${s.t}</a><h1>${esc(it.n)}</h1><p class="sub">${esc(it.m || '')}</p>
   ${playerHtml(it)}
-  ${clipUrl(it.clip) ? `<div class="ctrl"><button onclick="spd(.25,this)">0.25×</button><button onclick="spd(.5,this)">0.5×</button><button class="on" onclick="spd(1,this)">1×</button><button onclick="mir(this)" class="${S.lefty ? 'on' : ''}">${tr('Левша ⇆')}</button><button onclick="soon('${trq('Вид 360°')}')">360°</button><button onclick="fs()">⛶</button></div>` : ''}
+  ${clipUrl(it.clip) ? `<div class="ctrl"><button onclick="spd(.25,this)">0.25×</button><button onclick="spd(.5,this)">0.5×</button><button class="on" onclick="spd(1,this)">1×</button><button onclick="mir(this)" class="${S.lefty ? 'on' : ''}">${tr('Левша ⇆')}</button><button onclick="open360()">360°</button><button onclick="fs()">⛶</button></div>` : ''}
+  ${it.steps ? `<h2>${tr('Шаги')}</h2><ol class="lsteps">${it.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
+  <button class="btn ghost" onclick="speakEx('${sid}',${i})">🔊 ${tr('Прочитать вслух')}</button>
   ${it.adv ? `<div class="warn">${tr('Только продвинутый уровень. Начинайте с колен на мягком мате. При острой боли в запястье или пальцах сразу прекратите.')}</div>` : ''}
   ${tips.length ? `<div class="tipc" onclick="this.querySelector('.more').hidden=!this.querySelector('.more').hidden"><div class="h">${tr('Совет · нажмите')}</div><div style="margin-top:4px">${esc(tips[0])}</div><div class="more" hidden>${tips.slice(1).map(t => `<div style="margin-top:4px">${esc(t)}</div>`).join('')}</div></div>` : ''}
   ${it.lvl ? `<h2>${tr('Ступени сложности')}</h2><div class="lvls">${[tr('Легче'), tr('Базовый'), tr('Сложнее')].map((l, k) => `<div class="${k === ['easy', 'base', 'hard'].indexOf(S.level) ? 'on' : ''}"><b>${l}</b>${esc(it.lvl[k])}</div>`).join('')}</div>` : ''}
-  <div class="card"><b>${tr('Нагрузка по амплитуде')}</b><div class="sub">${tr('Где пик напряжения мышц: подсветка бирюзой появится поверх ролика')}</div><div class="prog" style="background:linear-gradient(90deg,#1b2a2e,#22D3EE 55%,#1b2a2e)"><i style="width:0"></i></div><p class="note">${tr('Профиль нагрузки утверждает тренер · подсветка в разработке')}</p></div>
-  <div class="kv card"><span>${tr('Мышцы')}</span><span>${esc(it.m || '—')}</span>${it.dose ? `<span>${tr('Дозировка')}</span><span>${esc(it.dose)}</span>` : ''}<span>${tr('Проверка камерой')}</span><span>${camLabel(it)}</span></div>
-  <button class="btn" onclick="camStart('${sid}',${i})">📷 ${tr('Начать с камерой')}</button>
-  <div class="row" style="gap:10px"><button class="btn ghost" onclick="soon('${trq('Замена упражнения')}')">${tr('Тренажёр занят — заменить')}</button><button class="btn ghost" onclick="addToPlan('${sid}',${i})">${tr('В мою тренировку')}</button></div>`;
+  ${it.steps && !it.clip ? '' : `<div class="card"><b>${tr('Нагрузка по амплитуде')}</b><div class="sub">${tr('Где пик напряжения мышц: подсветка бирюзой появится поверх ролика')}</div><div class="prog" style="background:linear-gradient(90deg,#1b2a2e,#22D3EE 55%,#1b2a2e)"><i style="width:0"></i></div><p class="note">${tr('Профиль нагрузки утверждает тренер · подсветка в разработке')}</p></div>`}
+  ${it.steps && !it.clip ? (it.dose ? `<div class="kv card"><span>${tr('Что нужно')}</span><span>${esc(it.dose)}</span></div>` : '') : `<div class="kv card"><span>${tr('Мышцы')}</span><span>${esc(it.m || '—')}</span>${it.dose ? `<span>${tr('Дозировка')}</span><span>${esc(it.dose)}</span>` : ''}<span>${tr('Проверка камерой')}</span><span>${camLabel(it)}</span></div>`}
+  ${it.steps && !it.clip ? '' : `<button class="btn" onclick="camStart('${sid}',${i})">📷 ${tr('Начать с камерой')}</button>`}
+  <div class="row" style="gap:10px">${it.steps && !it.clip ? '' : `<button class="btn ghost" onclick="swapEx('${sid}',${i})">${tr('Тренажёр занят — заменить')}</button>`}<button class="btn ghost" onclick="addToPlan('${sid}',${i})">${tr('В мою тренировку')}</button></div>`;
 };
 function camLabel(it) { const r = window.PoseRules && PoseRules.ruleFor(it); if (!r) return tr('скелет; проверка — скоро'); if (r.generic) return tr('скелет + подсчёт повторов и темп'); if (r.kind === 'box') return r.stanceOnly ? tr('скелет + стойка и защита') : tr('скелет + удары, защита, возврат рук'); return tr('скелет + повторы + {0} правил техники', r.checks.length); }
 window.spd = (r, b) => { const v = $('#pl video'); if (v) v.playbackRate = r; b.parentNode.querySelectorAll('button').forEach(x => x.textContent.includes('×') && x.classList.remove('on')); b.classList.add('on'); };
@@ -220,7 +223,7 @@ window.addToPlan = () => toast(tr('Добавлено. Собственные т
 
 V.programs = () => `<a class="back" href="#/train">‹ ${tr('Тренировки')}</a><h1>${tr('Программы')}</h1><p class="sub">${tr('Фильтр по цели и инвентарю. Или ответьте на анкету, и бот соберёт личный план.')}</p>
   <div class="chips"><button class="chip ${!gf ? 'on' : ''}" onclick="gf='';render()">${tr('Все')}</button>${GOALS.map(g => `<button class="chip ${gf === g.id ? 'on' : ''}" onclick="gf='${g.id}';render()">${g.n}</button>`).join('')}</div>
-  ${PROGRAMS.filter(p => !gf || p.g === gf).map(p => `<div class="card"><div class="row"><div class="grow"><b>${p.n}</b> ${p.free ? `<span class="badge b-ok">${tr('бесплатно')}</span>` : ''}${p.soon ? `<span class="badge b-soon">${tr('скоро')}</span>` : ''}<div class="sub">${INV[p.inv]} · ${GOALS.find(g => g.id === p.g).n}</div></div></div><p style="font-size:14px;margin-top:6px">${p.d}</p>
+  ${PROGRAMS.filter(p => !gf || p.g === gf).map(p => `<div class="card"><div class="row"><div class="grow"><b>${p.n}</b> ${p.free ? `<span class="badge b-ok">${tr('бесплатно')}</span>` : ''}${p.soon ? `<span class="badge b-soon">${tr('скоро')}</span>` : ''}<div class="sub">${INV[p.inv]} · ${GOALS.find(g => g.id === p.g).n}</div></div></div><p style="font-size:14px;margin-top:6px">${p.d}</p>${p.plan ? `<ul class="lplan">${p.plan.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
    ${p.soon ? `<button class="btn ghost" onclick="soon()">${tr('Подробнее')}</button>` : p.free ? `<a class="btn ghost" href="#/challenge">${tr('Открыть')}</a>` : `<a class="btn ghost" href="#/sec/${p.from[0]}">${tr('Упражнения программы')}</a>`}</div>`).join('') || `<div class="card sub">${tr('Программы для этой цели в разработке')}</div>`}`;
 
 V.challenge = () => {
@@ -286,7 +289,8 @@ V.food = () => {
   }
   const feats = [[tr('📷 Фото еды → калории'), tr('Сфотографируйте тарелку, ИИ посчитает КБЖУ')], [tr('▥ Сканер штрих-кодов'), tr('Продукт по штрих-коду из базы Open Food Facts')], [tr('🧊 Холодильник и чеки → рецепты'), tr('Фото продуктов или чека, рецепты под вашу норму')], [tr('🍽 Меню ресторана'), tr('Что заказать, чтобы вписаться в норму')], [tr('🛒 Список покупок в один клик'), tr('Instacart, Amazon Fresh (США) · Woolworths, Coles (Австралия) · REWE (Германия)')], [tr('⌚ Пересчёт по активности'), tr('Пропустили тренировку или много шагов — норма пересчитается')]];
   return `<h1>${tr('Питание')}</h1><p class="sub">${tr('Калории и белок под вашу цель')}</p>
-   <div class="card hero">${kcal ? `<div class="stat" style="margin-top:0"><div><b>${kcal}</b><span>${tr('ккал в день')}</span></div><div><b>${prot} ${tr('г')}</b><span>${tr('белка')}</span></div><div><b>0</b><span>${tr('съедено')}</span></div></div><p class="note">${tr('Оценка по формуле Миффлина — Сан Жеора для умеренной активности. Ориентир, не медицинская рекомендация.')}</p>` : `<b>${tr('Заполните рост, вес и возраст')}</b><p class="sub">${tr('Тогда мы посчитаем норму калорий и белка.')}</p><a class="btn ghost" href="#/profile/edit">${tr('Заполнить')}</a>`}</div>
+   <div class="card hero">${kcal ? `<div class="stat" style="margin-top:0"><div><b>${kcal}</b><span>${tr('ккал в день')}</span></div><div><b>${prot} ${tr('г')}</b><span>${tr('белка')}</span></div><div><b>${foodToday().kcal}</b><span>${tr('съедено')}</span></div></div><p class="note">${tr('Оценка по формуле Миффлина — Сан Жеора для умеренной активности. Ориентир, не медицинская рекомендация.')}</p>` : `<b>${tr('Заполните рост, вес и возраст')}</b><p class="sub">${tr('Тогда мы посчитаем норму калорий и белка.')}</p><a class="btn ghost" href="#/profile/edit">${tr('Заполнить')}</a>`}</div>
+   <div class="card row"><div class="grow"><b>${tr('Сегодня')}: ${foodToday().kcal} ${tr('ккал')} · ${foodToday().prot} ${tr('г')} ${tr('белка')}</b><div class="sub">${tr('Записывайте вручную, пока фото еды и сканер в разработке')}</div></div><button class="btn small" style="margin:0" onclick="foodAdd()">＋</button></div>
    ${feats.map(([t, d]) => `<button class="card row" style="width:100%;text-align:left" onclick="soon('${esc(t.slice(2)).replace(/'/g, '&#92;&#39;')}')"><div class="grow"><b>${t}</b><div class="sub">${d}</div></div><span class="badge b-soon">${tr('скоро')}</span></button>`).join('')}
    <p class="note">${tr('Питание — общие рекомендации EFSA и ISSN, не диетология. При заболеваниях обратитесь к врачу.')}</p>`;
 };
@@ -327,7 +331,7 @@ V.profile = sub => {
     ${li("paywall()", tr('Подписка'), tr('7 дней бесплатно'))}
     ${li("vip()", tr('VIP: живые сессии с тренером'), tr('€200 / час'))}
     ${li(`soon('${trq('Корпоративный доступ')}')`, tr('Корпоративный доступ, HSA/FSA, страховые'), tr('скоро'))}
-    ${li(`soon('${trq('Промокоды')}')`, tr('Промокод и пригласить друга'), tr('скоро'))}
+    ${li('invite()', tr('Промокод и пригласить друга'), '')}
    </div>
    <h2>${tr('Помощь и безопасность')}</h2><div class="card menu">
     ${li('#/sos', tr('SOS и экстренный контакт'), S.emergency ? tr('указан') : tr('не указан'))}
@@ -359,7 +363,7 @@ V.devices = () => `<a class="back" href="#/profile">‹ ${tr('Профиль')}<
 
 V.sos = () => `<a class="back" href="#/profile">‹ ${tr('Профиль')}</a><h1>SOS</h1>
   <div class="card"><b>${tr('Экстренный контакт')}</b><label class="field"><span>${tr('Телефон')}</span><input type="tel" value="${esc(S.emergency)}" oninput="S.emergency=this.value;save()"></label><p class="note">${tr('По кнопке SOS: звонок 112 и SMS этому контакту с геолокацией.')}</p></div>
-  <a class="btn" href="tel:112">📞 ${tr('Позвонить 112')}</a><button class="btn ghost" onclick="soon('${trq('SMS с геолокацией')}')">${tr('Отправить SMS с геолокацией')}</button>`;
+  <a class="btn" href="tel:112">📞 ${tr('Позвонить 112')}</a><button class="btn ghost" onclick="smsSos()">${tr('Отправить SMS с геолокацией')}</button>`;
 
 V.science = () => `<a class="back" href="#/profile">‹ ${tr('Профиль')}</a><h1>${tr('Научная база')}</h1><p class="sub">${tr('Рекомендации бота опираются только на эти источники. В ответах — строка «Источник: …».')}</p>
   <div class="card list">${[tr('ACSM’s Guidelines for Exercise Testing and Prescription, 12 изд. (2025)'), tr('NSCA Essentials of Strength Training and Conditioning, 5 изд.'), tr('ВОЗ: рекомендации по физической активности (2020)'), tr('EFSA: нормы потребления питательных веществ (DRV)'), tr('ISSN: позиции по белку, питанию и добавкам'), tr('МОК: консенсусные заявления'), tr('PubMed и Cochrane: систематические обзоры')].map(t => `<div class="it"><div class="grow">${t}</div></div>`).join('')}</div><p class="note">${tr('Упоминание источника не означает его одобрения FormaOptima.')}</p>`;

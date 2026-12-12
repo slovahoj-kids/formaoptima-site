@@ -21,4 +21,235 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/"/>
   </url>
+  <url>
+    <loc>https://formaoptima.com/goals/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/weight-loss/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/weight-loss/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/weight-loss/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/weight-loss/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/weight-loss/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/weight-loss/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/weight-loss/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/muscle-gain/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/muscle-gain/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/muscle-gain/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/muscle-gain/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/muscle-gain/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/muscle-gain/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/muscle-gain/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/strength/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/strength/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/strength/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/strength/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/strength/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/strength/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/strength/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/endurance/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/endurance/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/endurance/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/endurance/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/endurance/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/endurance/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/endurance/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/mobility/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/mobility/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/mobility/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/mobility/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/mobility/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/mobility/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/mobility/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/longevity/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/longevity/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/longevity/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/longevity/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/longevity/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/longevity/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/longevity/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/boxing-muay-thai/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/boxing-muay-thai/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/boxing-muay-thai/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/boxing-muay-thai/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/boxing-muay-thai/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/boxing-muay-thai/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/boxing-muay-thai/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/self-defence/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/self-defence/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/self-defence/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/self-defence/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/self-defence/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/self-defence/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/self-defence/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/hand-wrist-strength/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/hand-wrist-strength/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/hand-wrist-strength/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/hand-wrist-strength/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/hand-wrist-strength/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/hand-wrist-strength/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/hand-wrist-strength/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/goals/home-workouts/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/home-workouts/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/de/goals/home-workouts/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/home-workouts/"/>
+  </url>
+  <url>
+    <loc>https://formaoptima.com/ru/goals/home-workouts/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://formaoptima.com/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://formaoptima.com/de/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://formaoptima.com/ru/goals/home-workouts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://formaoptima.com/goals/home-workouts/"/>
+  </url>
 </urlset>
