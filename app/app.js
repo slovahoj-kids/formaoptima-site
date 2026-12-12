@@ -113,7 +113,7 @@ function bodyMap() {
 
 V.welcome = () => `
   <div class="card hero" style="margin-top:6px">
-    <img src="img/hero.webp" alt="" style="width:100%;border-radius:14px;aspect-ratio:3/4;object-fit:cover">
+    <img class="heroimg" src="img/hero.webp" alt="">
     <h1 style="margin-top:14px">ИИ-тренер для зала и единоборств</h1>
     <p class="sub">Камера телефона видит каждый повтор, тренер поправляет голосом в наушник. Видео не покидает телефон.</p>
     <a class="btn" href="#/onboard">Начать: 2 минуты на анкету</a>
