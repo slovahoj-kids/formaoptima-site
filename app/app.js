@@ -4,7 +4,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SOON = 'Скоро будет готово · пока в разработке';
 const TURN = 'https://videogen.vidiq.com/1078ffdc-9e1c-4409-9dc1-65a8391cc90e/6a70f417-5453-4f53-b747-ef387ac6c25b_106c5e77-61f1-409b-be32-fbdc90d50a71_efee196e-fbbc-4394-90b5-7b9c7b6dda50.mp4';
-const turnHtml = cls => `<video class="${cls}" src="${TURN}" poster="img/front.webp" autoplay loop muted playsinline></video>`;
+const turnHtml = cls => `<video class="${cls}" src="${TURN}" poster="img/turn-poster.webp" autoplay loop muted playsinline></video>`;
 
 /* ---------- state ---------- */
 const KEY = 'fo-proto-v1';
@@ -132,7 +132,7 @@ function bodyMap() {
 
 V.welcome = () => `
   <div class="card hero" style="margin-top:6px">
-    ${turnHtml('heroimg')}
+    <div class="heroimg">${turnHtml('')}</div>
     <h1 style="margin-top:14px">ИИ-тренер для зала и единоборств</h1>
     <p class="sub">Камера телефона видит каждый повтор, тренер поправляет голосом в наушник. Видео не покидает телефон.</p>
     <a class="btn" href="#/onboard">Начать: 2 минуты на анкету</a>
