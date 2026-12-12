@@ -1,0 +1,12 @@
+# Cloudflare Pages security headers (formaoptima.com)
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(self), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https://videogen.vidiq.com; font-src 'self' data:; connect-src 'self' https://formaoptima-coach.6481112.workers.dev https://cdn.jsdelivr.net https://unpkg.com https://storage.googleapis.com https://api.stripe.com; worker-src 'self' blob:; frame-src https://js.stripe.com https://checkout.stripe.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; object-src 'none'; upgrade-insecure-requests
+
+/app/*
+  X-Robots-Tag: noindex
