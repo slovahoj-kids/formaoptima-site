@@ -39,7 +39,7 @@
   .btn.ghost{background:transparent;border:1px solid #2E2F35;color:var(--ink)}
   .soon{color:var(--mute);font-size:14px}
   .stage{position:relative;height:min(78vh,640px)}
-  .stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   section{padding:110px 0;border-top:1px solid var(--line)}
   h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.03em;line-height:1.1;font-weight:900;max-width:720px}
   .sub{color:var(--mute);margin-top:14px;max-width:620px;font-size:18px}
@@ -90,45 +90,8 @@
     </div>
   </div>
   <div class="stage" aria-hidden="true">
-    <!-- light matte figure in a black studio, pose-tracking skeleton overlay -->
-    <svg viewBox="0 0 400 640" fill="none">
-      <defs>
-        <radialGradient id="body" cx="45%" cy="30%" r="80%"><stop offset="0" stop-color="#F2F3F5"/><stop offset=".6" stop-color="#D5D8DC"/><stop offset="1" stop-color="#8C9096"/></radialGradient>
-        <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
-      </defs>
-      <ellipse cx="200" cy="585" rx="170" ry="26" fill="url(#floor)"/>
-      <ellipse cx="200" cy="582" rx="90" ry="9" fill="#000" opacity=".55" filter="url(#soft)"/>
-      <!-- figure: orthodox boxing guard -->
-      <g fill="url(#body)">
-        <ellipse cx="196" cy="88" rx="30" ry="36"/>
-        <path d="M184 118h26l4 20h-34z"/>
-        <path d="M140 150c20-16 92-18 118 0l10 62-12 92H150l-16-90z" fill="#141416"/>
-        <path d="M148 302h108l6 40-22 8h-74l-22-8z" fill="#141416"/>
-        <path d="M150 340l-28 118-8 118h30l18-110 34-110z"/>
-        <path d="M240 340l18 120 26 116h30l-20-120-20-118z"/>
-        <path d="M140 156c-22 8-36 40-34 76l38 32 16-18-24-30 12-44z"/>
-        <circle cx="152" cy="248" r="22"/>
-        <path d="M258 154c24 6 40 34 42 66l-36 40-16-16 26-34-22-40z"/>
-        <circle cx="258" cy="252" r="22"/>
-      </g>
-      <!-- skeleton overlay -->
-      <g stroke="#E11D2E" stroke-width="2.5" stroke-linecap="round" opacity=".95">
-        <path d="M196 126V300M150 160h96M150 160l-28 56 30 32M246 160l30 52-18 40M166 304h62M166 304l-30 150-8 120M228 304l20 152 22 118"/>
-      </g>
-      <g fill="#0A0A0B" stroke="#fff" stroke-width="2">
-        <circle cx="196" cy="126" r="5"/><circle cx="150" cy="160" r="5"/><circle cx="246" cy="160" r="5"/>
-        <circle cx="122" cy="216" r="5"/><circle cx="276" cy="212" r="5"/><circle cx="152" cy="248" r="5"/><circle cx="258" cy="252" r="5"/>
-        <circle cx="166" cy="304" r="5"/><circle cx="228" cy="304" r="5"/><circle cx="136" cy="454" r="5"/><circle cx="248" cy="456" r="5"/>
-        <circle cx="128" cy="574" r="5"/><circle cx="270" cy="574" r="5"/>
-      </g>
-      <g font-family="Inter,system-ui,Arial" font-weight="800">
-        <rect x="262" y="104" width="124" height="34" rx="9" fill="#E11D2E"/>
-        <text x="324" y="126" text-anchor="middle" font-size="13" fill="#fff">CHIN DOWN</text>
-        <rect x="10" y="372" width="118" height="34" rx="9" fill="#141416" stroke="#2A2B30"/>
-        <text x="69" y="394" text-anchor="middle" font-size="13" fill="#F4F4F5">GUARD ✓</text>
-      </g>
-    </svg>
+    <!-- FormaOptima avatar: one full turn, looped -->
+    <video src="https://videogen.vidiq.com/1078ffdc-9e1c-4409-9dc1-65a8391cc90e/6a70f417-5453-4f53-b747-ef387ac6c25b_106c5e77-61f1-409b-be32-fbdc90d50a71_efee196e-fbbc-4394-90b5-7b9c7b6dda50.mp4" poster="img/avatar-front.webp" autoplay loop muted playsinline></video>
   </div>
 </div></div>
 
