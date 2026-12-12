@@ -76,7 +76,7 @@ const RULES = {
   checks:[
    // only when the hands are clearly tracked above the shoulders (hands = bar height)
    {id:'chinBar', r:R => { const F = R.highF, w = Math.min(F.pt('L.wr').y, F.pt('R.wr').y); return F.vis('wr') > .7 && w < F.pt('sh').y && F.pt('nose').y > w; }, j:['nose']},
-   {id:'deadHang', r:R => R.n > 0 && R.lowM > 12, j:['el']},
+   {id:'deadHang', r:R => R.n > 0 && R.lowM > 20, j:['el']},
    {id:'swing', r:R => R.t.hx.max - R.t.hx.min > .4, j:['hip']},
   ]},
  /* 9 */ row:{view:'side', need:['sh', 'el', 'wr', 'hip'], metric:F => F.A('sh', 'el', 'wr'), lo:100, hi:150, ecc:'up', romJ:['el'],
@@ -84,7 +84,7 @@ const RULES = {
   checks:[
    {id:'rowUpright', r:R => R.t.lean.s < 40, j:['sh', 'hip']},
    {id:'rowLow', r:R => R.t.lean.s > 82, j:['sh', 'hip']},
-   {id:'torsoMove', r:R => R.t.lean.max - R.t.lean.min > 12, j:['sh', 'hip']},
+   {id:'torsoMove', r:R => R.t.lean.max - R.t.lean.min > 18, j:['sh', 'hip']},
    {id:'pullBelly', r:R => R.t.at.pk < .45, j:['wr', 'el']},
   ]},
  /* 10 */ row1:{view:'side', armAuto:true, need:['sh', 'el', 'wr', 'hip'], metric:F => F.A('sh', 'el', 'wr'), lo:100, hi:150, ecc:'up', romJ:['el'],
@@ -108,7 +108,7 @@ const RULES = {
    {id:'shrug', r:R => R.t.es.pk < .75 * R.t.es.s, j:['L.sh', 'R.sh']},
    {id:'swing', r:R => R.t.lean.max - R.t.lean.min > 10, j:['L.hip', 'R.hip']},
   ]},
- /* 13 */ curl:{view:'side', need:['sh', 'el', 'wr', 'hip'], metric:F => F.A('sh', 'el', 'wr'), lo:75, hi:140, ecc:'up', romJ:['el'],
+ /* 13 */ curl:{view:'side', need:['sh', 'el', 'wr', 'hip'], metric:F => F.A('sh', 'el', 'wr'), lo:90, hi:140, ecc:'up', romJ:['el'],
   track:{lean:F => F.leanX(), drift:F => vang(sub(F.pt('el'), F.pt('sh')), sub(F.pt('hip'), F.pt('sh')))},
   checks:[
    {id:'elbowsPinned', r:R => R.t.drift.max > 30, j:['el', 'sh']},
@@ -119,13 +119,13 @@ const RULES = {
   track:{ua:F => F.A('hip', 'sh', 'el')},
   checks:[
    {id:'upperArmStill', r:R => R.t.ua.max - R.t.ua.min > 18, j:['sh', 'el']},
-   {id:'tiltHead', r:R => R.t.ua.s < 85, j:['sh', 'el']},
+   {id:'tiltHead', r:R => R.t.ua.s < 70, j:['sh', 'el']},
   ]},
  /* 15 */ legraise:{view:'side', need:['sh', 'hip', 'kn'], metric:F => F.A('sh', 'hip', 'kn'), lo:120, hi:160, ecc:'up', minEcc:.6, romJ:['hip'],
   track:{hx:F => (F.pt('hip').x - F.pt('wr').x) / F.torso2},
   checks:[
    {id:'legsHigher', r:R => R.lowM > 95, j:['hip', 'kn']},
-   {id:'swing', r:R => R.t.hx.max - R.t.hx.min > .4, j:['hip']},
+   {id:'swing', r:R => R.t.hx.max - R.t.hx.min > .5, j:['hip']},
   ]},
  // bodyweight push-up (reuses the same engine)
  pushup:{view:'side', need:['sh', 'el', 'wr', 'hip', 'an'], metric:F => F.A('sh', 'el', 'wr'), lo:100, hi:150, ecc:'down', romJ:['el'],

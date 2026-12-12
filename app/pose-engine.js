@@ -237,7 +237,7 @@ class BoxCoach {
       const a = st[s], A = this.act[s];
       const v = prev ? dist(a.wr, prev.st[s].wr) / Math.max(.008, F.t - prev.F.t) : 0;
       // rest position of each fist: where it sits in guard while still
-      if (!A && v < .5 && a.d <= this.guardThr(s) + .1) this.rest[s] = this.rest[s] ? lerp3(this.rest[s], a.wr, .2) : {...a.wr};
+      if (!A && v < .5 && a.ext < .8) this.rest[s] = this.rest[s] ? lerp3(this.rest[s], a.wr, .2) : {...a.wr};
       const rp = this.rest[s] || a.wr, mv = sub(a.wr, rp), disp = len(mv) / F.sw3;
       a.disp = disp;
       if (!A) {
@@ -293,7 +293,7 @@ class BoxCoach {
     let type;
     if (a.ext >= c.straightExt + .05) type = 'straight';
     else if (up > .35 && a.elH > .1) type = 'upper';
-    else if (Math.abs(a.elH) < .45 && a.ea > 50 && a.ea < 140) type = 'hook';
+    else if (Math.abs(a.elH) < .35 && a.ea > 50 && a.ea < 140) type = 'hook';
     else if (a.ext >= c.straightExt - .04) type = 'straight';
     else type = up > .25 ? 'upper' : '?';
     if (type === '?') return [];   // not a recognisable punch (feint, scratching the nose, adjusting gloves)
