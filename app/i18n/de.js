@@ -354,6 +354,12 @@ I18N.add('de', {
   "Старт": "Start",
   "прототип": "Prototyp",
   "FormaOptima — приложение (прототип)": "FormaOptima — App (Prototyp)",
+// camera labels (camLabel in app.js, from the camera PR)
+  "скелет; проверка — скоро": "Skelett; Prüfung bald",
+  "скелет + подсчёт повторов и темп": "Skelett + Wiederholungen und Tempo",
+  "скелет + стойка и защита": "Skelett + Stand und Deckung",
+  "скелет + удары, защита, возврат рук": "Skelett + Schläge, Deckung, Rückführung der Hände",
+  "скелет + повторы + {0} правил техники": "Skelett + Wiederholungen + {0} Technikregeln",
 // ---------- catalogue (data.js) ----------
   "Похудение": "Abnehmen",
   "Сбросить вес и сохранить мышцы: тренировки, калории и белок в одном плане": "Fett verlieren, Muskeln behalten: Training, Kalorien und Eiweiß in einem Plan",
