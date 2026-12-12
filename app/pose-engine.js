@@ -196,7 +196,7 @@ const BOX = {
   back:.3,         // fist is back within this distance of its guard spot: returned
   speed:1.1,       // m/s wrist speed that starts a punch
   straightExt:.84, // arm extension (shoulder-wrist / arm length) for a straight punch
-  minFrames:2,     // a punch lasts at least this many frames
+  minFrames:3,     // a punch lasts at least this many frames (free shadow boxing; 2 in drills)
   extGain:.15,     // or starts when the arm straightens by this much from its guard shape
   returnMax:.7,    // seconds from peak back to guard
   elbowFlare:.5,   // elbow out to the side, shoulder widths, during a straight punch
@@ -301,7 +301,7 @@ class BoxCoach {
     // the most the hips and shoulders turned during the punch, compared with the start
     const turnSh = Math.max(...A.frames.map(f => dyaw(f.shYaw, S.shYaw))), turnHip = Math.max(...A.frames.map(f => dyaw(f.hipYaw, S.hipYaw)));
     const up = (a0.wr.y - a.wr.y) / sw;
-    if (A.frames.length < c.minFrames) return null;   // a twitch of the tracker, not a punch
+    if (A.frames.length < (this.rule.combo ? 2 : c.minFrames)) return null;   // a twitch of the tracker, not a punch
     // which punch: in a drill we know what is asked (the n-th punch of the combination), so the camera only
     // has to confirm the hand. Telling a hook from a straight from one camera is unreliable (beta), so the
     // guess from the arm shape is used only in free shadow boxing.
@@ -337,10 +337,19 @@ class BoxCoach {
   // in time only the bigger one counts
   addCand(c) {
     const out = [];
-    const P = this.pend;
-    // overlapping, and one much smaller than the other: the small one was the guard hand moving
-    if (P && c.t0 < P.tEnd + .1 && Math.min(c.score, P.score) < .6 * Math.max(c.score, P.score)) { if (c.score > P.score) this.pend = c; }
-    else { if (this.pend) out.push(...this.emit(this.pend)); this.pend = c; }
+    const P = this.pend, want = this.rule.combo;
+    if (P && c.t0 < P.tEnd + .1) {
+      // both fists moved at once. In a drill we know which hand should punch next; otherwise the bigger move wins
+      const i = this.group.length, side = k => k ? (k % 2 === 1 ? this.lead : this.rear) : null;
+      const w0 = want && side(want[Math.min(i, want.length - 1)]), w1 = want && want.length > 1 && i + 1 < want.length ? side(want[i + 1]) : null;
+      if (want) {
+        if (P.p.s === w0 && c.p.s === w1) { out.push(...this.emit(P)); this.pend = c; }
+        else if (c.p.s === w0 && P.p.s !== w0) this.pend = c;
+        else if (P.p.s !== w0 && c.score > P.score) this.pend = c;
+      } else if (Math.min(c.score, P.score) >= .6 * Math.max(c.score, P.score)) { out.push(...this.emit(P)); this.pend = c; }
+      else if (c.score > P.score) this.pend = c;
+    }
+    else { if (P) out.push(...this.emit(P)); this.pend = c; }
     return out;
   }
   flushCand(t) {
