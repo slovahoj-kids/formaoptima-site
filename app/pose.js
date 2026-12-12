@@ -51,7 +51,7 @@ async function start(sid, i, inWorkout, src) {
    <div class="hud"><div><div class="reps" id="cr">0</div><div class="cl" id="cc"></div><div style="font-weight:700;text-shadow:0 1px 6px #000">${esc(it.n)}</div></div><button class="btn small ghost" style="background:rgba(0,0,0,.5)" onclick="camStop()">✕</button></div>
    ${box ? '<div class="seq" id="cq"></div>' : ''}
    <div class="msg" id="cm">${esc(tr(UI.camOn))}</div>
-   <div class="bottom"><button class="btn pain" onclick="camStop();pain()">Больно</button><button class="btn" onclick="camStop(true)">Подход сделан</button></div>`;
+   <div class="bottom"><button class="btn pain" onclick="camStop();pain()">${esc(tr(UI.pain))}</button><button class="btn" onclick="camStop(true)">${esc(tr(UI.setDone))}</button></div>`;
   document.body.appendChild(el);
   CAM = {el, it, rule, box, inWorkout, run:true, bad:new Map(), log:[], hidden:0, view:0, spokeRep:-1, spokeT:-9, stanceT:0, src};
   const msg = (t, cls) => { const m = q('#cm', el); if (m) { m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); } };
@@ -165,13 +165,13 @@ function stop(done) {
   try { speechSynthesis.cancel(); } catch (e) {}
   const s = C.sess;
   if (typeof save === 'function') save();
-  if (!s || (!s.reps && !Object.keys(s.errs).length && !C.stanceT)) { if (done && C.inWorkout) wNext(true); else if (done) toast('Подход записан'); return; }
+  if (!s || (!s.reps && !Object.keys(s.errs).length && !C.stanceT)) { if (done && C.inWorkout) wNext(true); else if (done) toast(tr(UI.setSaved)); return; }
   // set review
   const errs = Object.entries(s.errs).sort((a, b) => b[1] - a[1]);
   const unit = C.box ? (C.rule.combo && C.rule.combo.length > 1 ? UI.combos : C.rule.stanceOnly ? UI.sec : UI.punches) : UI.reps;
   const main = C.rule.stanceOnly ? Math.floor(C.stanceT) : s.reps;
   const html = `<h2 style="margin-top:0">${esc(tr(UI.review))}: ${esc(C.it.n)}</h2>
-   <div class="stat"><div><b>${main}</b><span>${esc(tr(unit))}</span></div>${C.rule.stanceOnly ? '' : `<div><b>${s.clean}</b><span>${esc(tr(UI.clean))}</span></div>`}<div><b>${errs.reduce((t, e) => t + e[1], 0)}</b><span>!</span></div></div>
+   <div class="stat"><div><b>${main}</b><span>${esc(tr(unit))}</span></div>${C.rule.stanceOnly ? '' : `<div><b>${s.clean}</b><span>${esc(tr(UI.clean))}</span></div>`}<div><b>${errs.reduce((t, e) => t + e[1], 0)}</b><span>${esc(tr(UI.errors))}</span></div></div>
    ${errs.length ? errs.map(([id, n]) => `<div class="card" style="margin-top:10px"><b style="color:#f87171">${esc(tr(MSG[id] && MSG[id].say))}</b> <span class="sub">× ${n}</span><div class="sub" style="margin-top:4px">${esc(tr(MSG[id] && MSG[id].why))}</div></div>`).join('') : `<div class="card" style="margin-top:10px"><b style="color:#4ade80">${esc(tr(UI.noErr))}</b></div>`}
    <p class="note">${esc(tr(UI.beta))}</p>
    <button class="btn" onclick="closeModal();${done && C.inWorkout ? 'wNext(true)' : ''}">${esc(tr(UI.done))}</button>`;

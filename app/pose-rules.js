@@ -264,6 +264,7 @@ const UI = {
   review:{ru:'Разбор подхода', en:'Set review', de:'Satzanalyse'},
   noErr:{ru:'Ошибок не найдено. Отличный подход!', en:'No errors found. Great set!', de:'Keine Fehler gefunden. Starker Satz!'},
   done:{ru:'Готово', en:'Done', de:'Fertig'},
+  errors:{ru:'замечаний', en:'notes', de:'Hinweise'}, pain:{ru:'Больно', en:'It hurts', de:'Schmerz'}, setDone:{ru:'Подход сделан', en:'Set done', de:'Satz fertig'}, setSaved:{ru:'Подход записан', en:'Set saved', de:'Satz gespeichert'},
   beta:{ru:'Проверка в бета-версии: пороги настраивает тренер. Камера не видит округление спины, следите за ним сами.', en:'Beta check: thresholds are tuned by the coach. The camera cannot see a rounded back, watch it yourself.', de:'Beta-Prüfung: Schwellen stellt der Trainer ein. Die Kamera sieht keinen runden Rücken, achten Sie selbst darauf.'},
   want:{ru:'нужен', en:'needed', de:'gefordert'}, got:{ru:'было', en:'you did', de:'gemacht'},
 };
